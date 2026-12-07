@@ -29,7 +29,6 @@
             background-color: var(--bg-xuan);
             color: var(--ink-black);
             font-family: 'Noto Serif TC', serif;
-            /* 宣紙微紋理背景 */
             background-image: 
                 radial-gradient(rgba(33, 30, 30, 0.03) 1px, transparent 0),
                 radial-gradient(rgba(178, 34, 34, 0.02) 1px, transparent 0);
@@ -37,12 +36,10 @@
             background-position: 0 0, 12px 12px;
         }
 
-        /* 書法字體類別 */
         .calligraphy-font {
             font-family: 'Ma Shan Zheng', 'Zhi Mang Xing', 'Noto Serif TC', cursive;
         }
 
-        /* 水墨暈染圓形外框 */
         .ink-avatar-border {
             position: relative;
             padding: 6px;
@@ -50,7 +47,6 @@
             box-shadow: 0 0 15px rgba(33, 30, 30, 0.2);
         }
 
-        /* 印章風格裝飾 */
         .seal-stamp {
             font-family: 'Ma Shan Zheng', cursive;
             background-color: var(--cinnabar-red);
@@ -63,7 +59,6 @@
             display: inline-block;
         }
 
-        /* 關卡卡片基礎 */
         .ancient-card {
             background: #FDFBF7;
             border: 2px solid var(--wood-light);
@@ -74,7 +69,6 @@
             overflow: hidden;
         }
 
-        /* 古風四角花紋點綴 */
         .ancient-card::before {
             content: '';
             position: absolute;
@@ -84,7 +78,6 @@
             border-radius: 6px;
         }
 
-        /* 已解鎖卡片 Hover 效果：水墨浮升與朱印暈染 */
         .ancient-card.unlocked:hover {
             transform: translateY(-6px) scale(1.02);
             border-color: var(--cinnabar-red);
@@ -101,7 +94,6 @@
             transform: scale(1.1) rotate(-5deg);
         }
 
-        /* 未解鎖卡片 (石灰/封印狀態) */
         .ancient-card.locked {
             background: #EAE6DF;
             border-style: dashed;
@@ -109,7 +101,6 @@
             color: var(--stone-gray);
         }
 
-        /* 未解鎖卡片 Hover 效果：震動抖動感 */
         .ancient-card.locked:hover {
             animation: sealVibrate 0.35s ease-in-out;
             border-color: var(--ink-black);
@@ -124,7 +115,6 @@
             80% { transform: translateX(2px); }
         }
 
-        /* 背景水墨圖騰印記 */
         .ink-mark {
             position: absolute;
             right: -10px;
@@ -137,7 +127,6 @@
             user-select: none;
         }
 
-        /* 捲軸竹簡質感線條 */
         .bamboo-line {
             background-image: repeating-linear-gradient(
                 90deg,
@@ -154,10 +143,7 @@
         
         <!-- 中央人物頭像與古風名號 -->
         <header class="text-center mb-12 flex flex-col items-center relative">
-            
-            <!-- 古風飾圖與大頭貼 -->
             <div class="relative group mb-6">
-                <!-- 古典雲紋/水墨外框 -->
                 <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full ink-avatar-border flex items-center justify-center bg-[#D8CBB5]">
                     <div class="w-full h-full rounded-full overflow-hidden border-2 border-[#3D2B1F] relative">
                         <img src="https://i.postimg.cc/4ym7qQKt/1786335663566-2.jpg" 
@@ -166,14 +152,11 @@
                              onerror="this.src='https://placehold.co/200x200/3D2B1F/F4EFE6?text=墨客'">
                     </div>
                 </div>
-
-                <!-- 硃砂小印章點綴 -->
                 <span class="absolute bottom-0 right-1 seal-stamp text-xs transform rotate-6">
                     閣主
                 </span>
             </div>
 
-            <!-- 名號與文青詩句 -->
             <h1 class="text-3xl sm:text-4xl font-black tracking-widest calligraphy-font mb-2 text-[#211E1E]">
                 無名俠客 ‧ 試煉畫卷
             </h1>
@@ -181,19 +164,18 @@
                 「十年磨一劍，霜刃未曾試。十六重網頁修仙關卡，且看今朝破陣。」
             </p>
 
-            <!-- 闖關進度條 (卷軸竹簡風格) -->
+            <!-- 闖關進度條 (自動計算更新) -->
             <div class="w-full max-w-md bg-[#FAF6F0] p-4 rounded-xl border-2 border-[#CBB994] shadow-sm bamboo-line relative">
                 <div class="flex justify-between items-center mb-2 text-xs sm:text-sm font-bold">
                     <span class="flex items-center gap-1.5 text-[#8B0000]">
                         <i data-lucide="scroll" class="w-4 h-4"></i>
-                        修煉進度：已通關 6 / 16 關
+                        <span id="progress-text">修煉進度：已通關 7 / 16 關</span>
                     </span>
-                    <span class="text-[#3D2B1F]">37.5%</span>
+                    <span id="progress-percent" class="text-[#3D2B1F]">43.8%</span>
                 </div>
-                <!-- 條狀進度 -->
                 <div class="w-full h-3 bg-[#E0D7C6] rounded-full overflow-hidden p-0.5 border border-[#B0A288]">
-                    <div class="h-full rounded-full transition-all duration-700 ease-out" 
-                         style="width: 37.5%; background: linear-gradient(90deg, #B22222, #8B0000);">
+                    <div id="progress-bar" class="h-full rounded-full transition-all duration-700 ease-out" 
+                         style="width: 43.75%; background: linear-gradient(90deg, #B22222, #8B0000);">
                     </div>
                 </div>
             </div>
@@ -201,318 +183,8 @@
 
         <!-- 16 個試煉關卡選單區 -->
         <section class="mb-12">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-
-                <!-- 關卡 1：已解鎖 -->
-                <a href="w1/index.html" class="ancient-card unlocked p-5 flex flex-col justify-between h-44 cursor-pointer">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded border border-[#B22222] text-[#B22222] bg-[#FDF0ED]">
-                                第一卷
-                            </span>
-                            <span class="seal-stamp text-[10px] py-0 px-1.5">
-                                通關
-                            </span>
-                        </div>
-                        <h3 class="card-title font-bold text-lg mb-1 transition-colors calligraphy-font">
-                            Week 1 - 數位名片
-                        </h3>
-                        <p class="text-xs text-[#6B635B] leading-relaxed">初入江湖，名動一方。個人履歷與風格建立。</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs font-semibold text-[#8B0000] border-t border-[#E8DFC8] pt-2 mt-2">
-                        <span>開啟畫卷</span>
-                        <i data-lucide="feather" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">壹</span>
-                </a>
-
-                <!-- 關卡 2：已解鎖 -->
-                <a href="w2/index.html" class="ancient-card unlocked p-5 flex flex-col justify-between h-44 cursor-pointer">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded border border-[#B22222] text-[#B22222] bg-[#FDF0ED]">
-                                第二卷
-                            </span>
-                            <span class="seal-stamp text-[10px] py-0 px-1.5">
-                                通關
-                            </span>
-                        </div>
-                        <h3 class="card-title font-bold text-lg mb-1 transition-colors calligraphy-font">
-                            Week 2 - 今天吃甚麼?
-                        </h3>
-                        <p class="text-xs text-[#6B635B] leading-relaxed">民以食為天，隨機籤筒與美餚決策。</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs font-semibold text-[#8B0000] border-t border-[#E8DFC8] pt-2 mt-2">
-                        <span>開啟畫卷</span>
-                        <i data-lucide="utensils" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">貳</span>
-                </a>
-
-                <!-- 關卡 3：已解鎖 -->
-                <a href="w3/index.html" class="ancient-card unlocked p-5 flex flex-col justify-between h-44 cursor-pointer">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded border border-[#B22222] text-[#B22222] bg-[#FDF0ED]">
-                                第三卷
-                            </span>
-                            <span class="seal-stamp text-[10px] py-0 px-1.5">
-                                通關
-                            </span>
-                        </div>
-                        <h3 class="card-title font-bold text-lg mb-1 transition-colors calligraphy-font">
-                            Week 3 - 迷因產生器
-                        </h3>
-                        <p class="text-xs text-[#6B635B] leading-relaxed">嬉笑怒罵皆文章，梗圖繪製與圖文繪卷。</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs font-semibold text-[#8B0000] border-t border-[#E8DFC8] pt-2 mt-2">
-                        <span>開啟畫卷</span>
-                        <i data-lucide="image" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">參</span>
-                </a>
-
-                <!-- 關卡 4：已解鎖 -->
-                <a href="w4/index.html" class="ancient-card unlocked p-5 flex flex-col justify-between h-44 cursor-pointer">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded border border-[#B22222] text-[#B22222] bg-[#FDF0ED]">
-                                第四卷
-                            </span>
-                            <span class="seal-stamp text-[10px] py-0 px-1.5">
-                                通關
-                            </span>
-                        </div>
-                        <h3 class="card-title font-bold text-lg mb-1 transition-colors calligraphy-font">
-                            Week 4 - 悄悄話
-                        </h3>
-                        <p class="text-xs text-[#6B635B] leading-relaxed">飛鴿傳書，心語傾訴。留言與訊息互動。</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs font-semibold text-[#8B0000] border-t border-[#E8DFC8] pt-2 mt-2">
-                        <span>開啟畫卷</span>
-                        <i data-lucide="message-square" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">肆</span>
-                </a>
-
-                <!-- 關卡 5：已解鎖 -->
-                <a href="w5/index.html" class="ancient-card unlocked p-5 flex flex-col justify-between h-44 cursor-pointer">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded border border-[#B22222] text-[#B22222] bg-[#FDF0ED]">
-                                第五卷
-                            </span>
-                            <span class="seal-stamp text-[10px] py-0 px-1.5">
-                                通關
-                            </span>
-                        </div>
-                        <h3 class="card-title font-bold text-lg mb-1 transition-colors calligraphy-font">
-                            Week 5 - 雲端心電感應
-                        </h3>
-                        <p class="text-xs text-[#6B635B] leading-relaxed">千里傳音，心有靈犀。跨端同步與即時互動。</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs font-semibold text-[#8B0000] border-t border-[#E8DFC8] pt-2 mt-2">
-                        <span>開啟畫卷</span>
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">伍</span>
-                </a>
-
-                <!-- 關卡 6：已解鎖 -->
-                <a href="w6/index.html" class="ancient-card unlocked p-5 flex flex-col justify-between h-44 cursor-pointer">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded border border-[#B22222] text-[#B22222] bg-[#FDF0ED]">
-                                第六卷
-                            </span>
-                            <span class="seal-stamp text-[10px] py-0 px-1.5">
-                                通關
-                            </span>
-                        </div>
-                        <h3 class="card-title font-bold text-lg mb-1 transition-colors calligraphy-font">
-                            Week 6 - 相片二選一
-                        </h3>
-                        <p class="text-xs text-[#6B635B] leading-relaxed">兩相比較，去蕪存菁。影畫抉擇與風格對決。</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs font-semibold text-[#8B0000] border-t border-[#E8DFC8] pt-2 mt-2">
-                        <span>開啟畫卷</span>
-                        <i data-lucide="images" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">陸</span>
-                </a>
-
-                <!-- 關卡 7：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第七卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 7 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">柒</span>
-                </a>
-
-                <!-- 關卡 8：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第八卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 8 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">捌</span>
-                </a>
-
-                <!-- 關卡 9：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第九卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 9 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">玖</span>
-                </a>
-
-                <!-- 關卡 10：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第十卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 10 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">拾</span>
-                </a>
-
-                <!-- 關卡 11：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第十一卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 11 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">拾壹</span>
-                </a>
-
-                <!-- 關卡 12：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第十二卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 12 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">拾貳</span>
-                </a>
-
-                <!-- 關卡 13：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第十三卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 13 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">拾參</span>
-                </a>
-
-                <!-- 關卡 14：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第十四卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 14 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">拾肆</span>
-                </a>
-
-                <!-- 關卡 15：未解鎖 -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">第十五卷</span>
-                            <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week 15 - 未可知之境</h3>
-                        <p class="text-xs text-[#8C8680]">玄機未啟，尚待修煉...</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>機緣未到</span>
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">拾伍</span>
-                </a>
-
-                <!-- 關卡 16：終極試煉 (未解鎖) -->
-                <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed border-2 border-solid border-[#9E9080]">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#B22222] text-[#FFF8E7]">
-                                終極卷
-                            </span>
-                            <span class="text-xs font-bold text-[#8B0000]">👑 結業大作</span>
-                        </div>
-                        <h3 class="font-bold text-base mb-1 text-[#5C5650] calligraphy-font">Week 16 - 期末總試煉</h3>
-                        <p class="text-xs text-[#8C8680]">集解十五關精髓，方可開啓。</p>
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
-                        <span>陣法未解</span>
-                        <i data-lucide="crown" class="w-4 h-4"></i>
-                    </div>
-                    <span class="ink-mark">終</span>
-                </a>
-
+            <div id="cards-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <!-- 卡片將由 JavaScript 自動生成 -->
             </div>
         </section>
     </main>
@@ -524,6 +196,104 @@
     </footer>
 
     <script>
+        // 16 週試煉關卡資料庫（日後只需將 unlocked 改為 true 即可解鎖）
+        const weeksData = [
+            { week: 1, volume: "第一卷", mark: "壹", title: "數位名片", desc: "初入江湖，名動一方。個人履歷與風格建立。", icon: "feather", unlocked: true },
+            { week: 2, volume: "第二卷", mark: "貳", title: "今天吃甚麼?", desc: "民以食為天，隨機籤筒與美餚決策。", icon: "utensils", unlocked: true },
+            { week: 3, volume: "第三卷", mark: "參", title: "迷因產生器", desc: "嬉笑怒罵皆文章，梗圖繪製與圖文繪卷。", icon: "image", unlocked: true },
+            { week: 4, volume: "第四卷", mark: "肆", title: "悄悄話", desc: "飛鴿傳書，心語傾訴。留言與訊息互動。", icon: "message-square", unlocked: true },
+            { week: 5, volume: "第五卷", mark: "伍", title: "雲端心電感應", desc: "千里傳音，心有靈犀。跨端同步與即時互動。", icon: "sparkles", unlocked: true },
+            { week: 6, volume: "第六卷", mark: "陸", title: "相片二選一", desc: "兩相比較，去蕪存菁。影畫抉擇與風格對決。", icon: "images", unlocked: true },
+            { week: 7, volume: "第七卷", mark: "柒", title: "美食清單", desc: "珍饈百味，收錄成冊。口袋佳餚與食記名錄。", icon: "scroll-text", unlocked: true },
+            { week: 8, volume: "第八卷", mark: "捌", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 9, volume: "第九卷", mark: "玖", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 10, volume: "第十卷", mark: "拾", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 11, volume: "第十一卷", mark: "拾壹", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 12, volume: "第十二卷", mark: "拾貳", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 13, volume: "第十三卷", mark: "拾參", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 14, volume: "第十四卷", mark: "拾肆", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 15, volume: "第十五卷", mark: "拾伍", title: "未可知之境", desc: "玄機未啟，尚待修煉...", icon: "lock", unlocked: false },
+            { week: 16, volume: "終極卷", mark: "終", title: "期末總試煉", desc: "集解十五關精髓，方可開啓。", icon: "crown", unlocked: false, isFinal: true }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        // 渲染所有卡片
+        weeksData.forEach(item => {
+            if (item.unlocked) {
+                container.innerHTML += `
+                    <a href="w${item.week}/index.html" class="ancient-card unlocked p-5 flex flex-col justify-between h-44 cursor-pointer">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded border border-[#B22222] text-[#B22222] bg-[#FDF0ED]">
+                                    ${item.volume}
+                                </span>
+                                <span class="seal-stamp text-[10px] py-0 px-1.5">
+                                    通關
+                                </span>
+                            </div>
+                            <h3 class="card-title font-bold text-lg mb-1 transition-colors calligraphy-font">
+                                Week ${item.week} - ${item.title}
+                            </h3>
+                            <p class="text-xs text-[#6B635B] leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-semibold text-[#8B0000] border-t border-[#E8DFC8] pt-2 mt-2">
+                            <span>開啟畫卷</span>
+                            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <span class="ink-mark">${item.mark}</span>
+                    </a>
+                `;
+            } else if (item.isFinal) {
+                container.innerHTML += `
+                    <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed border-2 border-solid border-[#9E9080]">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#B22222] text-[#FFF8E7]">
+                                    ${item.volume}
+                                </span>
+                                <span class="text-xs font-bold text-[#8B0000]">👑 結業大作</span>
+                            </div>
+                            <h3 class="font-bold text-base mb-1 text-[#5C5650] calligraphy-font">Week ${item.week} - ${item.title}</h3>
+                            <p class="text-xs text-[#8C8680]">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
+                            <span>陣法未解</span>
+                            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <span class="ink-mark">${item.mark}</span>
+                    </a>
+                `;
+            } else {
+                container.innerHTML += `
+                    <a href="#" onclick="return false;" class="ancient-card locked p-5 flex flex-col justify-between h-44 cursor-not-allowed">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#D3CDC3] text-[#5C5650]">${item.volume}</span>
+                                <span class="text-xs font-bold text-[#7A7672]">🔒 封印</span>
+                            </div>
+                            <h3 class="font-bold text-base mb-1 text-[#7A7672] calligraphy-font">Week ${item.week} - ${item.title}</h3>
+                            <p class="text-xs text-[#8C8680]">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-[#8C8680] border-t border-[#D5CFB8] pt-2 mt-2">
+                            <span>機緣未到</span>
+                            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <span class="ink-mark">${item.mark}</span>
+                    </a>
+                `;
+            }
+        });
+
+        // 自動計算並更新進度條
+        const unlockedCount = weeksData.filter(w => w.unlocked).length;
+        const totalCount = weeksData.length;
+        const percentage = ((unlockedCount / totalCount) * 100).toFixed(1);
+
+        document.getElementById('progress-text').textContent = `修煉進度：已通關 ${unlockedCount} / ${totalCount} 關`;
+        document.getElementById('progress-percent').textContent = `${percentage}%`;
+        document.getElementById('progress-bar').style.width = `${(unlockedCount / totalCount) * 100}%`;
+
         // 初始化 Lucide 圖示
         lucide.createIcons();
     </script>
