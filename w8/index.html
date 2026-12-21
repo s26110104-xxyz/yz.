@@ -762,51 +762,42 @@
                 this.checkUrlRoomParam();
             }
 
-            // 初始化 UI 元素
-            initUI() {
-                // 渲染分類按鈕
-                const catContainer = document.getElementById('category-list');
-                if (catContainer) {
-                    catContainer.innerHTML = CATEGORIES.map(cat => `
-                        <button id="cat-btn-${cat.id}" onclick="app.selectCategory('${cat.id}')" 
-                            class="cat-btn p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${cat.id === 'all' ? 'border-bamboo-500 bg-bamboo-50 text-bamboo-800 font-bold' : 'border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-medium'}">
-                            <span class="text-lg">${cat.icon}</span>
-                            <span class="text-xs sm:text-sm truncate">${cat.name}</span>
-                        </button>
-                    `).join('');
-                }
+            // 初始化 Firebase (若環境有提供設定則啟用連線 PK)
+            async initFirebase() {
+                try {
+                    const configStr = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+                    if (!configStr) {
+                        console.log('未偵測到 Firebase 設定，雙人連線模式將停用。');
+                        return;
+                    }
+                    const firebaseConfig = JSON.parse(configStr);
+                    const firebaseApp = initializeApp(firebaseConfig);
+                    this.auth = getAuth(firebaseApp);
+                    this.db = getFirestore(firebaseApp);
 
-                // 預設隨機可愛暱稱
-                const defaultNames = ['竹林小熊貓', '翠竹練習生', '首爾小清新', '青竹學霸', '濟州島微風'];
-                const randName = defaultNames[Math.floor(Math.random() * defaultNames.length)];
-                const nickInput = document.getElementById('input-nickname');
-                if (nickInput) {
-                    nickInput.value = randName;
-                }
-
-                // 若瀏覽器支援原生 Web Share API，顯示「傳送給好友」按鈕
-                if (navigator.share) {
-                    const shareBtn = document.getElementById('btn-native-share');
-                    if (shareBtn) shareBtn.classList.remove('hidden');
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(this.auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(this.auth);
+                    }
+                    this.user = this.auth.currentUser;
+                } catch (e) {
+                    console.warn('Firebase 初始化失敗:', e);
                 }
             }
 
-            // 檢查網址是否帶有 ?room=XXXXX 邀請參數
+            // 檢查網址是否帶有房間邀請參數 (?room=XXXXX)
             checkUrlRoomParam() {
                 try {
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const roomParam = urlParams.get('room');
-                    if (roomParam && roomParam.trim().length > 0) {
-                        const cleanCode = roomParam.trim().toUpperCase().slice(0, 5);
-                        this.openPkLobby();
-                        const inputEl = document.getElementById('input-room-code');
-                        if (inputEl) {
-                            inputEl.value = cleanCode;
-                        }
+                    const params = new URLSearchParams(window.location.search);
+                    const room = params.get('room');
+                    if (room && room.length === 5) {
+                        const input = document.getElementById('input-room-code');
+                        if (input) input.value = room.toUpperCase();
                         this.showMessage(
-                            '🎋 收到雙人 PK 邀請！',
-                            `已自動為您填入房間代碼「${cleanCode}」，確認暱稱後點擊「加入對戰」即可開始 PK！`,
-                            '⚡'
+                            '收到 PK 邀請！',
+                            `系統已為您自動填入房號「${room.toUpperCase()}」，點擊首頁「雙人連線 PK」即可加入對戰！`,
+                            '💌'
                         );
                     }
                 } catch (e) {
@@ -814,150 +805,119 @@
                 }
             }
 
-            // 產生完整邀請連結 (包含 ?room=XXXXX)
-            getInviteUrl() {
-                const url = new URL(window.location.href);
-                if (this.roomCode) {
-                    url.searchParams.set('room', this.roomCode);
-                }
-                return url.toString();
-            }
-
-            // 通用剪貼簿複製方法 (相容 iFrame 環境)
-            copyTextToClipboard(text) {
-                const textArea = document.createElement('textarea');
-                textArea.value = text;
-                textArea.style.position = 'fixed';
-                textArea.style.left = '-9999px';
-                document.body.appendChild(textArea);
-                textArea.focus();
-                textArea.select();
-                let success = false;
-                try {
-                    success = document.execCommand('copy');
-                } catch (err) {
-                    console.error('複製失敗:', err);
-                }
-                document.body.removeChild(textArea);
-                return success;
-            }
-
-            // 複製 5 碼房間代碼
+            // 複製房號
             copyRoomCode() {
                 if (!this.roomCode) return;
-                this.sfx.playClick();
-                if (this.copyTextToClipboard(this.roomCode)) {
-                    const hint = document.getElementById('copy-hint');
-                    hint.innerText = `✓ 已複製房間代碼：${this.roomCode}`;
-                    setTimeout(() => { if (hint.innerText.includes(this.roomCode)) hint.innerText = ''; }, 3000);
-                }
+                this.copyTextToClipboard(this.roomCode, `已複製房號：${this.roomCode}`);
             }
 
-            // 一鍵複製完整分享連結
+            // 複製邀請連結
             copyInviteLink() {
                 if (!this.roomCode) return;
-                this.sfx.playClick();
-                const inviteUrl = this.getInviteUrl();
-                if (this.copyTextToClipboard(inviteUrl)) {
-                    const hint = document.getElementById('copy-hint');
-                    hint.innerText = '✓ 已複製邀請連結！傳給好友點擊即可直接加入 PK';
-                    setTimeout(() => { if (hint.innerText.includes('邀請連結')) hint.innerText = ''; }, 4000);
-                }
+                const url = `${window.location.origin}${window.location.pathname}?room=${this.roomCode}`;
+                this.copyTextToClipboard(url, '已複製邀請連結！快傳給好友一起 PK 吧！');
             }
 
-            // 呼叫系統原生分享 (Mobile / 支援之桌面瀏覽器)
-            async nativeShareInvite() {
+            // 原生系統分享
+            nativeShareInvite() {
                 if (!this.roomCode || !navigator.share) return;
-                this.sfx.playClick();
+                const url = `${window.location.origin}${window.location.pathname}?room=${this.roomCode}`;
+                navigator.share({
+                    title: '韓語小達人 - 雙人 PK 邀請',
+                    text: `快來跟我 PK 韓文！房號：${this.roomCode}`,
+                    url
+                }).catch(() => {});
+            }
+
+            copyTextToClipboard(text, successMsg) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
                 try {
-                    await navigator.share({
-                        title: '韓語小達人 - 雙人即時 PK 邀請',
-                        text: `快來跟我一起玩韓文 PK！房間代碼：${this.roomCode}`,
-                        url: this.getInviteUrl()
-                    });
-                } catch (err) {
-                    if (err.name !== 'AbortError') {
-                        this.copyInviteLink();
+                    document.execCommand('copy');
+                    const hint = document.getElementById('copy-hint');
+                    if (hint) {
+                        hint.innerText = successMsg;
+                        setTimeout(() => { hint.innerText = ''; }, 3000);
                     }
+                } catch (e) {
+                    console.warn('複製失敗:', e);
+                }
+                document.body.removeChild(textarea);
+            }
+
+            // 初始化介面元件
+            initUI() {
+                // 預設隨機可愛暱稱
+                const defaultNames = ['竹林小熊貓', '韓語小達人', '首爾旅人', '泡菜超人', '嫩竹芽芽'];
+                const nickInput = document.getElementById('input-nickname');
+                if (nickInput) {
+                    nickInput.value = defaultNames[Math.floor(Math.random() * defaultNames.length)];
+                }
+
+                // 動態生成學習主題分類按鈕
+                const catContainer = document.getElementById('category-list');
+                if (catContainer) {
+                    catContainer.innerHTML = CATEGORIES.map(cat => `
+                        <button type="button" id="cat-btn-${cat.id}" onclick="app.selectCategory('${cat.id}')"
+                            class="cat-btn p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${cat.id === 'all' ? 'border-bamboo-500 bg-bamboo-50 text-bamboo-800 font-bold' : 'border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-medium'}">
+                            <span class="text-xl">${cat.icon}</span>
+                            <span class="text-xs sm:text-sm">${cat.name}</span>
+                        </button>
+                    `).join('');
+                }
+
+                // 若裝置支援原生分享，顯示分享按鈕
+                if (navigator.share) {
+                    const shareBtn = document.getElementById('btn-native-share');
+                    if (shareBtn) shareBtn.classList.remove('hidden');
                 }
             }
 
-            // 初始化 Firebase
-            async initFirebase() {
-                try {
-                    if (typeof __firebase_config !== 'undefined') {
-                        const firebaseConfig = JSON.parse(__firebase_config);
-                        const fbApp = initializeApp(firebaseConfig);
-                        this.auth = getAuth(fbApp);
-                        this.db = getFirestore(fbApp);
-
-                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                            const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
-                            this.user = cred.user;
-                        } else {
-                            const cred = await signInAnonymously(this.auth);
-                            this.user = cred.user;
-                        }
-                    }
-                } catch (err) {
-                    console.warn('Firebase 初始化失敗，將僅支援單人離線練習:', err);
-                }
-            }
-
-            // 初始化 Web Speech API (韓語發音辨識)
+            // 初始化韓語語音辨識 (Web Speech API)
             initSpeechRecognition() {
                 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                if (!SpeechRecognition) {
-                    console.warn('此瀏覽器不支援語音辨識 API');
-                    return;
-                }
+                if (!SpeechRecognition) return;
+
                 this.recognition = new SpeechRecognition();
                 this.recognition.lang = 'ko-KR';
-                this.recognition.interimResults = true;
-                this.recognition.maxAlternatives = 3;
+                this.recognition.continuous = false;
+                this.recognition.interimResults = false;
 
                 this.recognition.onstart = () => {
                     this.isListening = true;
-                    document.getElementById('mic-pulse-ring').classList.remove('hidden');
-                    document.getElementById('mic-icon').className = 'fa-solid fa-ear-listen animate-pulse';
-                    document.getElementById('mic-status-text').innerText = '正在聆聽韓文發音...請說話';
-                };
-
-                this.recognition.onresult = (event) => {
-                    let transcript = '';
-                    let alternatives = [];
-                    for (let i = event.resultIndex; i < event.results.length; i++) {
-                        transcript += event.results[i][0].transcript;
-                        for (let j = 0; j < event.results[i].length; j++) {
-                            alternatives.push(event.results[i][j].transcript);
-                        }
-                        if (event.results[i].isFinal) {
-                            this.evaluateSpeech(alternatives);
-                        }
-                    }
-                    const box = document.getElementById('speech-transcript-box');
-                    const textEl = document.getElementById('speech-transcript-text');
-                    box.classList.remove('hidden');
-                    textEl.innerText = transcript;
-                };
-
-                this.recognition.onerror = (event) => {
-                    this.stopSpeechRecognition();
-                    if (event.error === 'not-allowed') {
-                        this.showMessage('麥克風權限被拒絕', '請允許瀏覽器使用麥克風，或點擊下方「模擬發音通過」按鈕進行練習。', '🎙️');
-                    } else if (event.error !== 'aborted') {
-                        document.getElementById('mic-status-text').innerText = '沒聽清楚，請再點一次麥克風重試';
-                    }
+                    const ring = document.getElementById('mic-pulse-ring');
+                    const status = document.getElementById('mic-status-text');
+                    if (ring) ring.classList.remove('hidden');
+                    if (status) status.innerText = '正在聆聽中，請大聲唸出韓文...';
                 };
 
                 this.recognition.onend = () => {
-                    this.stopSpeechRecognition();
+                    this.isListening = false;
+                    const ring = document.getElementById('mic-pulse-ring');
+                    if (ring) ring.classList.add('hidden');
+                };
+
+                this.recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript.trim();
+                    this.evaluateSpeech(transcript);
+                };
+
+                this.recognition.onerror = (event) => {
+                    console.warn('語音辨識錯誤:', event.error);
+                    this.isListening = false;
+                    const ring = document.getElementById('mic-pulse-ring');
+                    const status = document.getElementById('mic-status-text');
+                    if (ring) ring.classList.add('hidden');
+                    if (status) status.innerText = '未聽清楚，請再點擊麥克風試一次';
                 };
             }
 
             toggleSpeechRecognition() {
                 if (this.questionAnswered) return;
-                this.sfx.playClick();
                 if (!this.recognition) {
                     this.showMessage('瀏覽器不支援語音辨識', '建議使用 Chrome 或 Edge 瀏覽器，或直接點擊「模擬發音通過」體驗題目！', '💡');
                     return;
@@ -975,32 +935,39 @@
             }
 
             stopSpeechRecognition() {
+                if (this.recognition && this.isListening) {
+                    try {
+                        this.recognition.stop();
+                    } catch (e) {
+                        // 忽略重複停止錯誤
+                    }
+                }
                 this.isListening = false;
-                const pulseRing = document.getElementById('mic-pulse-ring');
-                const micIcon = document.getElementById('mic-icon');
-                if (pulseRing) pulseRing.classList.add('hidden');
-                if (micIcon) micIcon.className = 'fa-solid fa-microphone';
+                const ring = document.getElementById('mic-pulse-ring');
+                if (ring) ring.classList.add('hidden');
             }
 
-            evaluateSpeech(alternatives) {
+            evaluateSpeech(transcript) {
                 if (this.questionAnswered) return;
                 const q = this.questions[this.currentIndex];
                 if (!q) return;
 
-                const normalize = (str) => str.replace(/\s+/g, '').replace(/[.,!?~]/g, '');
-                const targets = [q.vocab.kr, ...(q.vocab.aliases || [])].map(normalize);
+                const box = document.getElementById('speech-transcript-box');
+                const textEl = document.getElementById('speech-transcript-text');
+                if (box && textEl) {
+                    box.classList.remove('hidden');
+                    textEl.innerText = transcript;
+                }
 
-                const matched = alternatives.some(alt => {
-                    const normAlt = normalize(alt);
-                    return targets.some(t => normAlt.includes(t) || t.includes(normAlt));
-                });
+                const cleanInput = transcript.replace(/\s+/g, '');
+                const targets = [q.vocab.kr, ...(q.vocab.aliases || [])].map(s => s.replace(/\s+/g, ''));
+                const isMatch = targets.some(t => cleanInput.includes(t) || t.includes(cleanInput));
 
-                if (matched) {
-                    this.stopSpeechRecognition();
-                    this.handleAnswer(true, `發音很標準！唸出：${q.vocab.kr} (${q.vocab.zh})`);
+                if (isMatch) {
+                    this.handleAnswer(true, `發音很標準！系統辨識為：「${transcript}」`);
                 } else {
-                    const statusEl = document.getElementById('mic-status-text');
-                    if (statusEl) statusEl.innerText = '發音不太一樣喔，再試一次或聽標準發音！';
+                    document.getElementById('mic-status-text').innerText = `辨識為「${transcript}」，請再試一次或聽標準發音`;
+                    this.sfx.playWrong();
                 }
             }
 
@@ -1008,11 +975,10 @@
                 if (this.questionAnswered) return;
                 const q = this.questions[this.currentIndex];
                 if (!q) return;
-                this.stopSpeechRecognition();
                 this.handleAnswer(true, `已模擬發音通過：${q.vocab.kr} (${q.vocab.zh})`);
             }
 
-            // 韓文 TTS 語音朗讀 (雙引擎備援)
+            // 韓文 TTS 語音朗讀 (雙引擎備援 + 點擊強制解鎖)
             initTTS() {
                 if (!('speechSynthesis' in window)) return;
                 const loadVoices = () => {
@@ -1030,20 +996,39 @@
                     const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(text)}`;
                     this.fallbackAudio.src = url;
                     this.fallbackAudio.playbackRate = 0.9;
-                    this.fallbackAudio.play().catch(err => {
-                        console.warn('備援發音播放失敗:', err);
-                        this.showMessage('無法播放發音', '請確認裝置未開啟靜音，或點擊「聽標準發音」再試一次。', '🔇');
-                    });
+                    const playPromise = this.fallbackAudio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(err => {
+                            console.warn('備援發音播放失敗:', err);
+                            this.showMessage(
+                                '🔇 聲音被瀏覽器擋住了',
+                                '請先確認裝置未靜音，並直接手動點擊畫面上的「聽標準發音」或大喇叭按鈕來解鎖聲音！',
+                                '🔊'
+                            );
+                        });
+                    }
                 } catch (e) {
                     console.warn('備援音訊錯誤:', e);
                 }
             }
 
             playKoreanTTS(text) {
+                // 解鎖 Web Audio API，避免部分手機靜音
+                this.sfx.init();
+                if (this.sfx.ctx && this.sfx.ctx.state === 'suspended') {
+                    this.sfx.ctx.resume().catch(() => {});
+                }
+
                 // 先停止先前播放中的音訊
                 if (this.fallbackAudio) {
                     this.fallbackAudio.pause();
                     this.fallbackAudio.currentTime = 0;
+                }
+
+                // 再次嘗試尋找韓文語音（避免首次載入尚未取得）
+                if ('speechSynthesis' in window && !this.koreanVoice) {
+                    const voices = window.speechSynthesis.getVoices();
+                    this.koreanVoice = voices.find(v => v.lang.includes('ko-KR') || v.lang.includes('ko_KR') || v.lang.startsWith('ko'));
                 }
 
                 // 若瀏覽器不支援 speechSynthesis 或沒有內建韓文語音，直接使用線上備援語音
@@ -1057,7 +1042,7 @@
                     const utter = new SpeechSynthesisUtterance(text);
                     utter.lang = 'ko-KR';
                     utter.voice = this.koreanVoice;
-                    utter.rate = 0.85; // 適合初學者的清晰語速
+                    utter.rate = 0.85;
                     utter.volume = 1.0;
 
                     utter.onerror = () => {
@@ -1193,7 +1178,11 @@
                 this.sfx.playClick();
                 this.nickname = document.getElementById('input-nickname').value.trim() || '韓語學習者';
                 if (!this.db || !this.user) {
-                    this.showMessage('連線服務未就緒', '目前無法連線至多人伺服器，請稍後再試或先體驗單人練習！', '📡');
+                    this.showMessage(
+                        '📡 目前為離線預覽環境',
+                        '由於當前網頁尚未連接雲端伺服器（Firebase），無法跨裝置建立連線房間。\n\n若想在單機測試雙人 PK，可以點選「單人自我練習」體驗完整題型，或請在正式佈署並填入伺服器金鑰後再使用跨裝置連線對戰！',
+                        '💡'
+                    );
                     return;
                 }
                 document.getElementById('pk-setup-panel').classList.remove('hidden');
