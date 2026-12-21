@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>韓語小達人 | 基礎韓文發音與雙人PK小遊戲</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts (Noto Sans TC, Noto Sans KR, Fredoka 圓潤字體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 載入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Noto Sans KR"', 'sans-serif'],
+                        kr: ['"Noto Sans KR"', 'sans-serif'],
+                        display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        bamboo: {
+                            50: '#F4F9F4',
+                            100: '#E3F1E4',
+                            200: '#C5E3C8',
+                            300: '#98CE9E',
+                            400: '#65B46F',
+                            500: '#3E964A',
+                            600: '#2D7838',
+                            700: '#255F2E',
+                            800: '#204C28',
+                            900: '#1B3F22',
+                            cream: '#F7FAF5',
+                            leaf: '#7CB342',
+                            sprout: '#AED581'
+                        }
+                    },
+                    animation: {
+                        'bounce-short': 'bounceShort 0.5s ease-in-out',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'pulse-ring': 'pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        },
+                        pulseRing: {
+                            '0%': { transform: 'scale(0.85)', opacity: '0.8' },
+                            '70%': { transform: 'scale(1.3)', opacity: '0' },
+                            '100%': { transform: 'scale(1.3)', opacity: '0' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7FAF5;
+            background-image: radial-gradient(#CBE2CC 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(37, 95, 46, 0.08), 0 8px 10px -6px rgba(37, 95, 46, 0.05);
+        }
+        .btn-3d {
+            transition: all 0.12s ease;
+            box-shadow: 0 4px 0 rgba(27, 63, 34, 0.22);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(27, 63, 34, 0.22);
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E3F1E4;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #98CE9E;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-bamboo-900 flex flex-col justify-between">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-bamboo-100 sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.goHome()">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-bamboo-600 to-bamboo-leaf flex items-center justify-center text-white font-black text-xl shadow-sm">
+                    한
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg sm:text-xl text-bamboo-900 leading-tight">韓語小達人</h1>
+                    <p class="text-[11px] text-bamboo-600/70 font-medium">Bamboo Korean & PK</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 音效開關 -->
+                <button id="btn-sound-toggle" onclick="app.toggleSound()" class="p-2.5 rounded-xl bg-bamboo-50 hover:bg-bamboo-100 text-bamboo-700 transition" title="切換音效">
+                    <i id="icon-sound" class="fa-solid fa-volume-high"></i>
+                </button>
+                <!-- 單字表按鈕 -->
+                <button onclick="app.openVocabModal()" class="px-3 py-2 rounded-xl bg-bamboo-100 hover:bg-bamboo-200 text-bamboo-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-open text-bamboo-600"></i>
+                    <span class="hidden sm:inline">單字圖鑑</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl">
+
+            <!-- ================= 1. 首頁大廳 (HOME VIEW) ================= -->
+            <section id="view-home" class="space-y-6 transition-all duration-300">
+                <!-- 歡迎橫幅 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-bamboo-100 text-center relative overflow-hidden">
+                    <div class="absolute -top-6 -right-6 w-24 h-24 bg-bamboo-100 rounded-full opacity-70"></div>
+                    <div class="absolute -bottom-8 -left-8 w-28 h-28 bg-bamboo-50 rounded-full opacity-90"></div>
+                    
+                    <span class="inline-block px-3 py-1 rounded-full bg-bamboo-100 text-bamboo-700 text-xs font-bold mb-3">
+                        🎋 專為韓文初學者設計 · 清新竹綠版
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-bamboo-900 mb-2">
+                        邊玩邊學，開口說韓文！
+                    </h2>
+                    <p class="text-sm sm:text-base text-bamboo-700/80 max-w-md mx-auto">
+                        透過語音辨識矯正發音、聽力測驗訓練語感，還能邀請好友即時雙人連線 PK！
+                    </p>
+
+                    <!-- 玩家暱稱設定 -->
+                    <div class="mt-5 max-w-xs mx-auto">
+                        <label class="block text-xs font-bold text-bamboo-600 mb-1 text-left">你的玩家暱稱</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-bamboo-500">
+                                <i class="fa-solid fa-seedling"></i>
+                            </span>
+                            <input type="text" id="input-nickname" maxlength="12" placeholder="輸入暱稱 (例如: 竹林小熊貓)" 
+                                class="w-full pl-9 pr-4 py-2.5 bg-bamboo-50/70 border border-bamboo-200 rounded-2xl text-sm font-bold text-bamboo-900 focus:outline-none focus:border-bamboo-500 focus:bg-white transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 學習主題分類選擇 -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-bamboo-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-bamboo-800 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-bamboo-500"></i>
+                            選擇學習主題
+                        </h3>
+                        <span id="selected-category-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-bamboo-100 text-bamboo-700">全部綜合</span>
+                    </div>
+                    <div id="category-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- 由 JS 動態生成分類按鈕 -->
+                    </div>
+                </div>
+
+                <!-- 題型偏好篩選 -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-bamboo-100">
+                    <h3 class="font-bold text-bamboo-800 flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-sliders text-bamboo-500"></i>
+                        練習題型設定
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" id="chk-speaking" checked class="peer sr-only">
+                            <div class="p-3 rounded-2xl border-2 border-bamboo-100 peer-checked:border-bamboo-500 peer-checked:bg-bamboo-50 transition">
+                                <div class="text-xl mb-1">🎙️</div>
+                                <div class="text-xs font-bold text-bamboo-800">口說發音</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" id="chk-listen-kr" checked class="peer sr-only">
+                            <div class="p-3 rounded-2xl border-2 border-bamboo-100 peer-checked:border-bamboo-500 peer-checked:bg-bamboo-50 transition">
+                                <div class="text-xl mb-1">👂</div>
+                                <div class="text-xs font-bold text-bamboo-800">聽音辨韓字</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" id="chk-listen-zh" checked class="peer sr-only">
+                            <div class="p-3 rounded-2xl border-2 border-bamboo-100 peer-checked:border-bamboo-500 peer-checked:bg-bamboo-50 transition">
+                                <div class="text-xl mb-1">📖</div>
+                                <div class="text-xs font-bold text-bamboo-800">聽音選中文</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- 新增：每題答題秒數調整 -->
+                    <div class="mt-4 pt-4 border-t border-bamboo-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold text-bamboo-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-stopwatch text-bamboo-500"></i>
+                                每題答題秒數
+                            </label>
+                            <span id="selected-time-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-bamboo-100 text-bamboo-700">15 秒</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                            <button type="button" onclick="app.selectTimeLimit(10)" id="time-btn-10" class="time-btn py-2 rounded-xl border-2 border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-bold text-xs transition">10秒</button>
+                            <button type="button" onclick="app.selectTimeLimit(15)" id="time-btn-15" class="time-btn py-2 rounded-xl border-2 border-bamboo-500 bg-bamboo-50 text-bamboo-800 font-bold text-xs transition">15秒</button>
+                            <button type="button" onclick="app.selectTimeLimit(20)" id="time-btn-20" class="time-btn py-2 rounded-xl border-2 border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-bold text-xs transition">20秒</button>
+                            <button type="button" onclick="app.selectTimeLimit(30)" id="time-btn-30" class="time-btn py-2 rounded-xl border-2 border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-bold text-xs transition">30秒</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 遊戲模式入口按鈕 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- 單人練習 -->
+                    <button onclick="app.startSoloGame()" class="btn-3d group relative bg-gradient-to-br from-bamboo-400 to-bamboo-600 text-white rounded-3xl p-6 text-left overflow-hidden">
+                        <div class="absolute right-4 bottom-3 text-5xl opacity-20 group-hover:scale-110 transition-transform">🎋</div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-2">SOLO PRACTICE</span>
+                        <h3 class="text-xl font-black mb-1">單人自我練習</h3>
+                        <p class="text-xs text-bamboo-50">共 8 題挑戰，輕鬆累積連勝與發音信心</p>
+                    </button>
+
+                    <!-- 雙人連線 PK -->
+                    <button onclick="app.openPkLobby()" class="btn-3d group relative bg-gradient-to-br from-bamboo-700 to-emerald-900 text-white rounded-3xl p-6 text-left overflow-hidden">
+                        <div class="absolute right-4 bottom-3 text-5xl opacity-20 group-hover:scale-110 transition-transform">⚡</div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-2">2P ONLINE PK</span>
+                        <h3 class="text-xl font-black mb-1">雙人連線 PK</h3>
+                        <p class="text-xs text-bamboo-100">建立房間或輸入房號，與好友即時競速對決！</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= 2. 雙人連線大廳 (PK LOBBY VIEW) ================= -->
+            <section id="view-pk-lobby" class="hidden space-y-5">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-bamboo-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <button onclick="app.goHome()" class="text-bamboo-600 hover:text-bamboo-800 font-bold text-sm flex items-center gap-1">
+                            <i class="fa-solid fa-arrow-left"></i> 返回首頁
+                        </button>
+                        <span class="px-3 py-1 rounded-full bg-bamboo-100 text-bamboo-700 text-xs font-bold">
+                            <i class="fa-solid fa-wifi mr-1"></i> 即時連線大廳
+                        </span>
+                    </div>
+
+                    <!-- 狀態 A：選擇建立或加入房間 -->
+                    <div id="pk-setup-panel" class="space-y-6">
+                        <div class="text-center">
+                            <h2 class="text-2xl font-black text-bamboo-900">雙人即時 PK 對戰</h2>
+                            <p class="text-sm text-bamboo-700/80 mt-1">兩位玩家將同步挑戰相同題目，答對越快分數越高！</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- 建立房間 -->
+                            <div class="p-5 rounded-2xl bg-bamboo-50 border-2 border-bamboo-200 flex flex-col justify-between">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-bamboo-600 text-white flex items-center justify-center text-lg mb-3">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </div>
+                                    <h3 class="font-bold text-bamboo-900 text-lg">建立新房間</h3>
+                                    <p class="text-xs text-bamboo-700/80 mt-1 mb-4">產生一組 5 碼房間代碼，分享給朋友加入。</p>
+                                </div>
+                                <button id="btn-create-room" onclick="app.createPkRoom()" class="btn-3d w-full py-3 rounded-xl bg-bamboo-600 hover:bg-bamboo-700 text-white font-bold text-sm">
+                                    建立對戰房間
+                                </button>
+                            </div>
+
+                            <!-- 加入房間 -->
+                            <div class="p-5 rounded-2xl bg-lime-50/70 border-2 border-lime-200 flex flex-col justify-between">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-bamboo-leaf text-white flex items-center justify-center text-lg mb-3">
+                                        <i class="fa-solid fa-right-to-bracket"></i>
+                                    </div>
+                                    <h3 class="font-bold text-bamboo-900 text-lg">輸入代碼加入</h3>
+                                    <p class="text-xs text-bamboo-700/80 mt-1 mb-3">輸入朋友分享的 5 位數房間代碼。</p>
+                                    <input type="text" id="input-room-code" maxlength="5" placeholder="例如: A8K2P" 
+                                        class="w-full px-4 py-2.5 mb-3 bg-white border-2 border-bamboo-200 rounded-xl text-center font-display font-bold text-lg uppercase tracking-widest text-bamboo-900 focus:outline-none focus:border-bamboo-500">
+                                </div>
+                                <button id="btn-join-room" onclick="app.joinPkRoom()" class="btn-3d w-full py-3 rounded-xl bg-bamboo-leaf hover:bg-bamboo-600 text-white font-bold text-sm">
+                                    加入對戰
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 狀態 B：等待對手加入房間 -->
+                    <div id="pk-waiting-panel" class="hidden text-center space-y-6 py-4">
+                        <div>
+                            <span class="text-xs font-bold text-bamboo-600 uppercase tracking-wider">房間代碼 (點擊複製)</span>
+                            <div class="mt-2 flex flex-col items-center gap-2.5">
+                                <div onclick="app.copyRoomCode()" class="inline-flex items-center gap-3 px-6 py-3 bg-bamboo-50 hover:bg-bamboo-100 border border-bamboo-200 rounded-2xl cursor-pointer transition group">
+                                    <span id="display-room-code" class="font-display font-black text-3xl sm:text-4xl tracking-widest text-bamboo-700">-----</span>
+                                    <i class="fa-regular fa-copy text-bamboo-400 group-hover:text-bamboo-700"></i>
+                                </div>
+                                
+                                <!-- 分享邀請連結按鈕群組 -->
+                                <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+                                    <button onclick="app.copyInviteLink()" class="btn-3d px-4 py-2 rounded-xl bg-bamboo-600 hover:bg-bamboo-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                                        <i class="fa-solid fa-link"></i>
+                                        <span>🔗 複製邀請連結</span>
+                                    </button>
+                                    <button id="btn-native-share" onclick="app.nativeShareInvite()" class="hidden btn-3d px-4 py-2 rounded-xl bg-bamboo-leaf hover:bg-bamboo-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                                        <i class="fa-solid fa-share-nodes"></i>
+                                        <span>傳送給好友</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="copy-hint" class="text-xs text-bamboo-600 font-bold min-h-[1.25rem] mt-2"></p>
+                        </div>
+
+                        <!-- 玩家列表槽位 -->
+                        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                            <!-- 房主 -->
+                            <div class="p-4 rounded-2xl bg-bamboo-50 border-2 border-bamboo-400">
+                                <div class="w-12 h-12 mx-auto rounded-full bg-bamboo-600 text-white flex items-center justify-center text-xl font-bold mb-2">
+                                    P1
+                                </div>
+                                <div id="lobby-p1-name" class="font-bold text-bamboo-900 truncate">玩家 1</div>
+                                <div class="text-xs text-bamboo-600 font-bold mt-1">已準備就緒 ✓</div>
+                            </div>
+
+                            <!-- 挑戰者 -->
+                            <div id="lobby-p2-slot" class="p-4 rounded-2xl bg-bamboo-50/40 border-2 border-dashed border-bamboo-200 flex flex-col items-center justify-center">
+                                <div class="w-12 h-12 rounded-full bg-bamboo-100 text-bamboo-500 flex items-center justify-center text-xl mb-2 animate-pulse">
+                                    <i class="fa-solid fa-spinner fa-spin"></i>
+                                </div>
+                                <div id="lobby-p2-name" class="font-bold text-bamboo-500">等待對手加入...</div>
+                                <div id="lobby-p2-status" class="text-xs text-bamboo-400 mt-1">請分享房號給朋友</div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <button id="btn-start-pk-match" disabled onclick="app.hostStartPkMatch()" 
+                                class="btn-3d px-8 py-3.5 rounded-2xl bg-bamboo-200 text-bamboo-500 font-black text-base transition disabled:cursor-not-allowed">
+                                等待對手加入後開始
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 3. 遊戲進行畫面 (GAME VIEW) ================= -->
+            <section id="view-game" class="hidden space-y-4">
+                
+                <!-- 雙人 PK 即時戰況計分板 (僅 PK 模式顯示) -->
+                <div id="pk-scoreboard" class="hidden bg-white rounded-2xl p-4 card-shadow border border-bamboo-200">
+                    <div class="flex items-center justify-between text-xs font-bold mb-2">
+                        <div class="flex items-center gap-2 text-bamboo-700">
+                            <span class="px-2 py-0.5 rounded bg-bamboo-100">我方</span>
+                            <span id="pk-my-name" class="truncate max-w-[90px]">我</span>
+                            <span id="pk-my-score" class="font-display text-base">0</span>
+                        </div>
+                        <div class="px-2.5 py-0.5 rounded-full bg-bamboo-50 text-bamboo-600 font-display">VS</div>
+                        <div class="flex items-center gap-2 text-lime-700">
+                            <span id="pk-opp-score" class="font-display text-base">0</span>
+                            <span id="pk-opp-name" class="truncate max-w-[90px]">對手</span>
+                            <span class="px-2 py-0.5 rounded bg-lime-100">對手</span>
+                        </div>
+                    </div>
+                    <!-- 雙方進度條 -->
+                    <div class="space-y-1.5">
+                        <div class="w-full h-2 bg-bamboo-50 rounded-full overflow-hidden">
+                            <div id="pk-my-progress" class="h-full bg-bamboo-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="w-full h-2 bg-bamboo-50 rounded-full overflow-hidden">
+                            <div id="pk-opp-progress" class="h-full bg-bamboo-leaf transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 頂部狀態列：題號、分數、Combo、計時條 -->
+                <div class="bg-white rounded-2xl p-4 card-shadow border border-bamboo-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <button onclick="app.confirmQuitGame()" class="w-8 h-8 rounded-xl bg-bamboo-50 hover:bg-bamboo-100 text-bamboo-600 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <span class="font-display font-bold text-bamboo-800 text-sm">
+                                第 <span id="game-q-current" class="text-bamboo-600 text-base">1</span> / <span id="game-q-total">8</span> 題
+                            </span>
+                        </div>
+
+                        <!-- Combo 連勝標籤 -->
+                        <div id="combo-badge" class="opacity-0 transition-opacity duration-200 px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-display font-bold text-xs flex items-center gap-1">
+                            🔥 <span id="combo-count">2</span> Combo!
+                        </div>
+
+                        <div class="font-display font-black text-lg text-bamboo-900">
+                            <span class="text-xs text-bamboo-500 font-sans font-bold mr-1">得分</span>
+                            <span id="game-score" class="text-bamboo-600">0</span>
+                        </div>
+                    </div>
+
+                    <!-- 倒數計時進度條 -->
+                    <div class="w-full h-2.5 bg-bamboo-50 rounded-full overflow-hidden">
+                        <div id="timer-bar" class="h-full bg-gradient-to-r from-bamboo-500 via-bamboo-sprout to-amber-400 transition-all duration-100" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <!-- 題目主卡片 -->
+                <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-bamboo-100 relative overflow-hidden">
+                    
+                    <!-- 題型標籤 -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="q-type-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-bamboo-100 text-bamboo-700">
+                            🎙️ 口說發音挑戰
+                        </span>
+                        <span id="q-category-tag" class="text-xs font-medium text-bamboo-500">
+                            基礎問候
+                        </span>
+                    </div>
+
+                    <!-- ===== 題型一：口說發音挑戰介面 ===== -->
+                    <div id="mode-speaking-ui" class="hidden text-center space-y-5">
+                        <div class="py-4 px-4 rounded-2xl bg-bamboo-50/70 border border-bamboo-100">
+                            <p class="text-xs text-bamboo-600 font-bold mb-1">請大聲唸出這個韓文單字</p>
+                            <h2 id="speak-korean" class="font-kr font-black text-4xl sm:text-5xl text-bamboo-900 tracking-wide my-2">
+                                안녕하세요
+                            </h2>
+                            <p id="speak-roman" class="font-display text-base sm:text-lg text-bamboo-600 font-semibold">
+                                an-nyeong-ha-se-yo
+                            </p>
+                            <p id="speak-meaning" class="text-sm sm:text-base font-bold text-bamboo-800 mt-1">
+                                你好
+                            </p>
+
+                            <!-- 聆聽示範發音按鈕 -->
+                            <button onclick="app.playCurrentAudio()" class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-bamboo-200 hover:border-bamboo-500 text-bamboo-700 hover:text-bamboo-900 text-xs font-bold shadow-sm transition">
+                                <i class="fa-solid fa-volume-high text-bamboo-600"></i>
+                                聽標準發音
+                            </button>
+                        </div>
+
+                        <!-- 麥克風互動區 -->
+                        <div class="flex flex-col items-center justify-center pt-2">
+                            <div class="relative">
+                                <div id="mic-pulse-ring" class="hidden absolute inset-0 rounded-full bg-bamboo-400 animate-pulse-ring"></div>
+                                <button id="btn-mic" onclick="app.toggleSpeechRecognition()" 
+                                    class="relative z-10 w-20 h-20 rounded-full bg-gradient-to-tr from-bamboo-500 to-bamboo-700 text-white text-3xl flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition">
+                                    <i id="mic-icon" class="fa-solid fa-microphone"></i>
+                                </button>
+                            </div>
+                            <p id="mic-status-text" class="text-xs font-bold text-bamboo-600 mt-3">
+                                點擊麥克風開始說話
+                            </p>
+                            <!-- 即時語音辨識結果顯示 -->
+                            <div id="speech-transcript-box" class="hidden mt-3 px-4 py-2 rounded-xl bg-bamboo-50 border border-bamboo-200 text-sm">
+                                <span class="text-bamboo-500 text-xs">辨識結果：</span>
+                                <span id="speech-transcript-text" class="font-kr font-bold text-bamboo-900"></span>
+                            </div>
+
+                            <!-- 輔助按鈕：不支援麥克風或跳過時的模擬/跳過選項 -->
+                            <div class="mt-4 flex items-center gap-3">
+                                <button id="btn-sim-speak" onclick="app.simulateSpeakingPass()" class="text-xs text-bamboo-500 hover:text-bamboo-700 underline">
+                                    無法使用麥克風？點此模擬發音通過
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== 題型二 & 三：聽力選擇題介面 ===== -->
+                    <div id="mode-listening-ui" class="hidden space-y-6">
+                        <div class="text-center py-5 px-4 rounded-2xl bg-gradient-to-b from-bamboo-50 to-white border border-bamboo-100">
+                            <p id="listen-instruction" class="text-sm font-bold text-bamboo-800 mb-4">
+                                點擊喇叭聽發音，選出正確的韓文單字
+                            </p>
+                            
+                            <button id="btn-play-listen" onclick="app.playCurrentAudio()" 
+                                class="btn-3d w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-bamboo-500 to-bamboo-leaf text-white text-3xl flex items-center justify-center shadow-md hover:brightness-105">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                            <p class="text-[11px] text-bamboo-500 mt-2.5">可重複點擊播放發音</p>
+                        </div>
+
+                        <!-- 四選一選項网格 -->
+                        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- 由 JS 動態生成 4 個選項按鈕 -->
+                        </div>
+                    </div>
+
+                    <!-- 答題回饋橫幅 (答對/答錯提示) -->
+                    <div id="feedback-banner" class="hidden mt-5 p-4 rounded-2xl text-center transition-all">
+                        <div id="feedback-title" class="font-black text-lg"></div>
+                        <div id="feedback-detail" class="text-xs font-medium mt-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 4. 結算畫面 (RESULT VIEW) ================= -->
+            <section id="view-result" class="hidden space-y-5">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-bamboo-100 text-center">
+                    <div id="result-trophy" class="text-6xl mb-3 animate-float">🏆</div>
+                    <h2 id="result-heading" class="text-2xl sm:text-3xl font-black text-bamboo-900">練習完成！</h2>
+                    <p id="result-subheading" class="text-sm text-bamboo-700/80 mt-1">太棒了，你的韓文實力又更進一步！</p>
+
+                    <!-- PK 對戰勝負比較卡片 (僅 PK 模式顯示) -->
+                    <div id="result-pk-compare" class="hidden mt-6 p-4 rounded-2xl bg-bamboo-50 border border-bamboo-200">
+                        <div class="grid grid-cols-3 items-center gap-2">
+                            <div class="text-center">
+                                <div class="text-xs font-bold text-bamboo-600 mb-1">我方</div>
+                                <div id="res-p1-name" class="font-bold text-bamboo-900 text-sm truncate">我</div>
+                                <div id="res-p1-score" class="font-display font-black text-2xl text-bamboo-600 mt-1">0</div>
+                            </div>
+                            <div class="font-display font-black text-xl text-bamboo-300">VS</div>
+                            <div class="text-center">
+                                <div class="text-xs font-bold text-lime-700 mb-1">對手</div>
+                                <div id="res-p2-name" class="font-bold text-bamboo-900 text-sm truncate">對手</div>
+                                <div id="res-p2-score" class="font-display font-black text-2xl text-lime-700 mt-1">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 數據統計 -->
+                    <div class="grid grid-cols-3 gap-3 mt-6">
+                        <div class="p-3.5 rounded-2xl bg-bamboo-100/70">
+                            <div class="text-xs text-bamboo-800 font-bold">總得分</div>
+                            <div id="res-total-score" class="font-display font-black text-2xl text-bamboo-600 mt-0.5">0</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-lime-100/70">
+                            <div class="text-xs text-lime-800 font-bold">答對題數</div>
+                            <div id="res-correct-count" class="font-display font-black text-2xl text-lime-700 mt-0.5">0/8</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-amber-50">
+                            <div class="text-xs text-amber-800 font-bold">最高連勝</div>
+                            <div id="res-max-combo" class="font-display font-black text-2xl text-amber-600 mt-0.5">0</div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按鈕 -->
+                    <div class="grid grid-cols-2 gap-3 mt-6">
+                        <button onclick="app.goHome()" class="btn-3d py-3.5 rounded-2xl bg-bamboo-100 hover:bg-bamboo-200 text-bamboo-800 font-bold text-sm">
+                            返回主選單
+                        </button>
+                        <button id="btn-play-again" onclick="app.playAgain()" class="btn-3d py-3.5 rounded-2xl bg-gradient-to-r from-bamboo-500 to-bamboo-700 text-white font-bold text-sm">
+                            再玩一次
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 單字回顧清單 -->
+                <div class="bg-white rounded-3xl p-6 card-shadow border border-bamboo-100">
+                    <h3 class="font-bold text-bamboo-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-bamboo-600"></i>
+                        本局單字複習 (點擊可聽發音)
+                    </h3>
+                    <div id="result-review-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <!-- 由 JS 動態生成 -->
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-4 text-xs text-bamboo-600/70">
+        <p>韓語小達人 Korean Starter &bull; 清新竹綠護眼主題 &bull; 建議使用 Chrome / Edge 瀏覽器體驗語音辨識</p>
+    </footer>
+
+    <!-- ================= 單字圖鑑彈窗 (VOCAB MODAL) ================= -->
+    <div id="modal-vocab" class="hidden fixed inset-0 z-50 bg-bamboo-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl p-6 card-shadow border border-bamboo-100 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-bamboo-100">
+                <h3 class="font-black text-xl text-bamboo-900 flex items-center gap-2">
+                    <span class="text-2xl">🎋</span> 初學者韓文單字圖鑑
+                </h3>
+                <button onclick="app.closeVocabModal()" class="w-9 h-9 rounded-full bg-bamboo-50 hover:bg-bamboo-100 text-bamboo-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="vocab-modal-content" class="py-4 overflow-y-auto space-y-4 pr-1">
+                <!-- 由 JS 動態生成所有分類單字 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 自訂訊息提示彈窗 (TOAST / MODAL) ================= -->
+    <div id="modal-message" class="hidden fixed inset-0 z-50 bg-bamboo-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 card-shadow border border-bamboo-100 text-center space-y-4">
+            <div id="msg-icon" class="text-4xl">🎋</div>
+            <h3 id="msg-title" class="font-black text-lg text-bamboo-900">提示訊息</h3>
+            <p id="msg-body" class="text-sm text-bamboo-700/80"></p>
+            <div id="msg-actions" class="flex gap-3 justify-center pt-2">
+                <button onclick="app.closeMessageModal()" class="btn-3d px-6 py-2.5 rounded-xl bg-bamboo-600 text-white font-bold text-sm">
+                    我知道了
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK 與應用程式主邏輯 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. 基礎韓文單字庫 (附羅馬拼音、中文與發音容錯別名)
+        // ==========================================
+        const VOCAB_DATABASE = [
+            // 分類：問候語 (greetings)
+            { id: 'g1', category: 'greetings', categoryName: '日常問候', kr: '안녕하세요', roman: 'an-nyeong-ha-se-yo', zh: '你好 (敬語)', aliases: ['안녕', '안녕하세요'] },
+            { id: 'g2', category: 'greetings', categoryName: '日常問候', kr: '감사합니다', roman: 'gam-sa-ham-ni-da', zh: '謝謝 (敬語)', aliases: ['감사합니다', '감사'] },
+            { id: 'g3', category: 'greetings', categoryName: '日常問候', kr: '죄송합니다', roman: 'joe-song-ham-ni-da', zh: '對不起', aliases: ['죄송합니다', '죄송'] },
+            { id: 'g4', category: 'greetings', categoryName: '日常問候', kr: '괜찮아요', roman: 'gwaen-cha-na-yo', zh: '沒關係', aliases: ['괜찮아요', '괜찮아'] },
+            { id: 'g5', category: 'greetings', categoryName: '日常問候', kr: '사랑해요', roman: 'sa-rang-hae-yo', zh: '我愛你', aliases: ['사랑해요', '사랑해'] },
+            { id: 'g6', category: 'greetings', categoryName: '日常問候', kr: '반갑습니다', roman: 'ban-gap-seum-ni-da', zh: '很高興認識你', aliases: ['반갑습니다', '반가워요'] },
+
+            // 分類：數字與時間 (numbers)
+            { id: 'n1', category: 'numbers', categoryName: '數字時間', kr: '하나', roman: 'ha-na', zh: '一 (固有詞)', aliases: ['하나'] },
+            { id: 'n2', category: 'numbers', categoryName: '數字時間', kr: '둘', roman: 'dul', zh: '二 (固有詞)', aliases: ['둘'] },
+            { id: 'n3', category: 'numbers', categoryName: '數字時間', kr: '셋', roman: 'set', zh: '三 (固有詞)', aliases: ['셋'] },
+            { id: 'n4', category: 'numbers', categoryName: '數字時間', kr: '오늘', roman: 'o-neul', zh: '今天', aliases: ['오늘'] },
+            { id: 'n5', category: 'numbers', categoryName: '數字時間', kr: '내일', roman: 'nae-il', zh: '明天', aliases: ['내일'] },
+            { id: 'n6', category: 'numbers', categoryName: '數字時間', kr: '지금', roman: 'ji-geum', zh: '現在', aliases: ['지금'] },
+
+            // 分類：日常飲食 (food)
+            { id: 'f1', category: 'food', categoryName: '日常飲食', kr: '김치', roman: 'gim-chi', zh: '泡菜', aliases: ['김치'] },
+            { id: 'f2', category: 'food', categoryName: '日常飲食', kr: '비빔밥', roman: 'bi-bim-bap', zh: '拌飯', aliases: ['비빔밥'] },
+            { id: 'f3', category: 'food', categoryName: '日常飲食', kr: '불고기', roman: 'bul-go-gi', zh: '烤肉', aliases: ['불고기'] },
+            { id: 'f4', category: 'food', categoryName: '日常飲食', kr: '물', roman: 'mul', zh: '水', aliases: ['물'] },
+            { id: 'f5', category: 'food', categoryName: '日常飲食', kr: '커피', roman: 'keo-pi', zh: '咖啡', aliases: ['커피'] },
+            { id: 'f6', category: 'food', categoryName: '日常飲食', kr: '맛있어요', roman: 'ma-si-sseo-yo', zh: '很好吃', aliases: ['맛있어요', '맛있어'] },
+
+            // 分類：家庭稱謂 (family)
+            { id: 'm1', category: 'family', categoryName: '家庭稱謂', kr: '어머니', roman: 'eo-meo-ni', zh: '母親 / 媽媽', aliases: ['어머니', '엄마'] },
+            { id: 'm2', category: 'family', categoryName: '家庭稱謂', kr: '아버지', roman: 'a-beo-ji', zh: '父親 / 爸爸', aliases: ['아버지', '아빠'] },
+            { id: 'm3', category: 'family', categoryName: '家庭稱謂', kr: '오빠', roman: 'o-ppa', zh: '哥哥 (女生稱呼)', aliases: ['오빠'] },
+            { id: 'm4', category: 'family', categoryName: '家庭稱謂', kr: '언니', roman: 'eon-ni', zh: '姐姐 (女生稱呼)', aliases: ['언니'] },
+            { id: 'm5', category: 'family', categoryName: '家庭稱謂', kr: '친구', roman: 'chin-gu', zh: '朋友', aliases: ['친구'] },
+            { id: 'm6', category: 'family', categoryName: '家庭稱謂', kr: '선생님', roman: 'seon-saeng-nim', zh: '老師', aliases: ['선생님'] },
+
+            // 分類：基礎動詞與形容詞 (verbs)
+            { id: 'v1', category: 'verbs', categoryName: '基礎動詞', kr: '가다', roman: 'ga-da', zh: '去', aliases: ['가다', '가요'] },
+            { id: 'v2', category: 'verbs', categoryName: '基礎動詞', kr: '오다', roman: 'o-da', zh: '來', aliases: ['오다', '와요'] },
+            { id: 'v3', category: 'verbs', categoryName: '基礎動詞', kr: '먹다', roman: 'meok-da', zh: '吃', aliases: ['먹다', '먹어요'] },
+            { id: 'v4', category: 'verbs', categoryName: '基礎動詞', kr: '자다', roman: 'ja-da', zh: '睡覺', aliases: ['자다', '자요'] },
+            { id: 'v5', category: 'verbs', categoryName: '基礎動詞', kr: '좋아요', roman: 'jo-a-yo', zh: '喜歡 / 很好', aliases: ['좋아요', '좋아'] },
+            { id: 'v6', category: 'verbs', categoryName: '基礎動詞', kr: '예뻐요', roman: 'ye-ppeo-yo', zh: '很漂亮', aliases: ['예뻐요', '예뻐'] }
+        ];
+
+        const CATEGORIES = [
+            { id: 'all', name: '全部綜合', icon: '🌈' },
+            { id: 'greetings', name: '日常問候', icon: '👋' },
+            { id: 'numbers', name: '數字時間', icon: '🔢' },
+            { id: 'food', name: '日常飲食', icon: '🍜' },
+            { id: 'family', name: '家庭稱謂', icon: '👨‍👩‍👧' },
+            { id: 'verbs', name: '基礎動詞', icon: '🏃' }
+        ];
+
+        // ==========================================
+        // 2. Web Audio API 音效引擎 (無需外部音檔)
+        // ==========================================
+        class SoundEffects {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+            }
+            playTone(freq, type, duration, startTime = 0) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + startTime);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime + startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + startTime);
+                osc.stop(this.ctx.currentTime + startTime + duration);
+            }
+            playCorrect() {
+                this.playTone(523.25, 'sine', 0.15, 0);     // C5
+                this.playTone(659.25, 'sine', 0.15, 0.1);   // E5
+                this.playTone(783.99, 'sine', 0.25, 0.2);   // G5
+            }
+            playWrong() {
+                this.playTone(220, 'triangle', 0.2, 0);
+                this.playTone(185, 'triangle', 0.3, 0.15);
+            }
+            playClick() {
+                this.playTone(600, 'sine', 0.06, 0);
+            }
+            playFanfare() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, i * 0.12));
+            }
+        }
+
+        // ==========================================
+        // 3. 主應用程式控制器
+        // ==========================================
+        class KoreanGameApp {
+            constructor() {
+                this.sfx = new SoundEffects();
+                this.selectedCategory = 'all';
+                this.nickname = '韓語學習者';
+                
+                // 遊戲狀態
+                this.mode = 'solo'; // 'solo' | 'pk'
+                this.questions = [];
+                this.currentIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+                this.questionAnswered = false;
+                this.history = []; // 紀錄答題狀況供結算複習
+                
+                // 計時器
+                this.timerInterval = null;
+                this.timeLeft = 15;
+                this.maxTime = 15;
+                this.timeLimit = 15;
+
+                // 語音辨識
+                this.recognition = null;
+                this.isListening = false;
+                this.koreanVoice = null;
+                this.fallbackAudio = new Audio();
+                this.initSpeechRecognition();
+                this.initTTS();
+
+                // Firebase 狀態 (雙人 PK)
+                this.db = null;
+                this.auth = null;
+                this.user = null;
+                this.appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                this.roomCode = null;
+                this.isHost = false;
+                this.roomUnsubscribe = null;
+                this.pkRoomData = null;
+
+                this.initUI();
+                this.initFirebase();
+                this.checkUrlRoomParam();
+            }
+
+            // 初始化 UI 元素
+            initUI() {
+                // 渲染分類按鈕
+                const catContainer = document.getElementById('category-list');
+                if (catContainer) {
+                    catContainer.innerHTML = CATEGORIES.map(cat => `
+                        <button id="cat-btn-${cat.id}" onclick="app.selectCategory('${cat.id}')" 
+                            class="cat-btn p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${cat.id === 'all' ? 'border-bamboo-500 bg-bamboo-50 text-bamboo-800 font-bold' : 'border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-medium'}">
+                            <span class="text-lg">${cat.icon}</span>
+                            <span class="text-xs sm:text-sm truncate">${cat.name}</span>
+                        </button>
+                    `).join('');
+                }
+
+                // 預設隨機可愛暱稱
+                const defaultNames = ['竹林小熊貓', '翠竹練習生', '首爾小清新', '青竹學霸', '濟州島微風'];
+                const randName = defaultNames[Math.floor(Math.random() * defaultNames.length)];
+                const nickInput = document.getElementById('input-nickname');
+                if (nickInput) {
+                    nickInput.value = randName;
+                }
+
+                // 若瀏覽器支援原生 Web Share API，顯示「傳送給好友」按鈕
+                if (navigator.share) {
+                    const shareBtn = document.getElementById('btn-native-share');
+                    if (shareBtn) shareBtn.classList.remove('hidden');
+                }
+            }
+
+            // 檢查網址是否帶有 ?room=XXXXX 邀請參數
+            checkUrlRoomParam() {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const roomParam = urlParams.get('room');
+                    if (roomParam && roomParam.trim().length > 0) {
+                        const cleanCode = roomParam.trim().toUpperCase().slice(0, 5);
+                        this.openPkLobby();
+                        const inputEl = document.getElementById('input-room-code');
+                        if (inputEl) {
+                            inputEl.value = cleanCode;
+                        }
+                        this.showMessage(
+                            '🎋 收到雙人 PK 邀請！',
+                            `已自動為您填入房間代碼「${cleanCode}」，確認暱稱後點擊「加入對戰」即可開始 PK！`,
+                            '⚡'
+                        );
+                    }
+                } catch (e) {
+                    console.warn('解析網址參數失敗:', e);
+                }
+            }
+
+            // 產生完整邀請連結 (包含 ?room=XXXXX)
+            getInviteUrl() {
+                const url = new URL(window.location.href);
+                if (this.roomCode) {
+                    url.searchParams.set('room', this.roomCode);
+                }
+                return url.toString();
+            }
+
+            // 通用剪貼簿複製方法 (相容 iFrame 環境)
+            copyTextToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                let success = false;
+                try {
+                    success = document.execCommand('copy');
+                } catch (err) {
+                    console.error('複製失敗:', err);
+                }
+                document.body.removeChild(textArea);
+                return success;
+            }
+
+            // 複製 5 碼房間代碼
+            copyRoomCode() {
+                if (!this.roomCode) return;
+                this.sfx.playClick();
+                if (this.copyTextToClipboard(this.roomCode)) {
+                    const hint = document.getElementById('copy-hint');
+                    hint.innerText = `✓ 已複製房間代碼：${this.roomCode}`;
+                    setTimeout(() => { if (hint.innerText.includes(this.roomCode)) hint.innerText = ''; }, 3000);
+                }
+            }
+
+            // 一鍵複製完整分享連結
+            copyInviteLink() {
+                if (!this.roomCode) return;
+                this.sfx.playClick();
+                const inviteUrl = this.getInviteUrl();
+                if (this.copyTextToClipboard(inviteUrl)) {
+                    const hint = document.getElementById('copy-hint');
+                    hint.innerText = '✓ 已複製邀請連結！傳給好友點擊即可直接加入 PK';
+                    setTimeout(() => { if (hint.innerText.includes('邀請連結')) hint.innerText = ''; }, 4000);
+                }
+            }
+
+            // 呼叫系統原生分享 (Mobile / 支援之桌面瀏覽器)
+            async nativeShareInvite() {
+                if (!this.roomCode || !navigator.share) return;
+                this.sfx.playClick();
+                try {
+                    await navigator.share({
+                        title: '韓語小達人 - 雙人即時 PK 邀請',
+                        text: `快來跟我一起玩韓文 PK！房間代碼：${this.roomCode}`,
+                        url: this.getInviteUrl()
+                    });
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        this.copyInviteLink();
+                    }
+                }
+            }
+
+            // 初始化 Firebase
+            async initFirebase() {
+                try {
+                    if (typeof __firebase_config !== 'undefined') {
+                        const firebaseConfig = JSON.parse(__firebase_config);
+                        const fbApp = initializeApp(firebaseConfig);
+                        this.auth = getAuth(fbApp);
+                        this.db = getFirestore(fbApp);
+
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+                            this.user = cred.user;
+                        } else {
+                            const cred = await signInAnonymously(this.auth);
+                            this.user = cred.user;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Firebase 初始化失敗，將僅支援單人離線練習:', err);
+                }
+            }
+
+            // 初始化 Web Speech API (韓語發音辨識)
+            initSpeechRecognition() {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    console.warn('此瀏覽器不支援語音辨識 API');
+                    return;
+                }
+                this.recognition = new SpeechRecognition();
+                this.recognition.lang = 'ko-KR';
+                this.recognition.interimResults = true;
+                this.recognition.maxAlternatives = 3;
+
+                this.recognition.onstart = () => {
+                    this.isListening = true;
+                    document.getElementById('mic-pulse-ring').classList.remove('hidden');
+                    document.getElementById('mic-icon').className = 'fa-solid fa-ear-listen animate-pulse';
+                    document.getElementById('mic-status-text').innerText = '正在聆聽韓文發音...請說話';
+                };
+
+                this.recognition.onresult = (event) => {
+                    let transcript = '';
+                    let alternatives = [];
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                        for (let j = 0; j < event.results[i].length; j++) {
+                            alternatives.push(event.results[i][j].transcript);
+                        }
+                        if (event.results[i].isFinal) {
+                            this.evaluateSpeech(alternatives);
+                        }
+                    }
+                    const box = document.getElementById('speech-transcript-box');
+                    const textEl = document.getElementById('speech-transcript-text');
+                    box.classList.remove('hidden');
+                    textEl.innerText = transcript;
+                };
+
+                this.recognition.onerror = (event) => {
+                    this.stopSpeechRecognition();
+                    if (event.error === 'not-allowed') {
+                        this.showMessage('麥克風權限被拒絕', '請允許瀏覽器使用麥克風，或點擊下方「模擬發音通過」按鈕進行練習。', '🎙️');
+                    } else if (event.error !== 'aborted') {
+                        document.getElementById('mic-status-text').innerText = '沒聽清楚，請再點一次麥克風重試';
+                    }
+                };
+
+                this.recognition.onend = () => {
+                    this.stopSpeechRecognition();
+                };
+            }
+
+            toggleSpeechRecognition() {
+                if (this.questionAnswered) return;
+                this.sfx.playClick();
+                if (!this.recognition) {
+                    this.showMessage('瀏覽器不支援語音辨識', '建議使用 Chrome 或 Edge 瀏覽器，或直接點擊「模擬發音通過」體驗題目！', '💡');
+                    return;
+                }
+                if (this.isListening) {
+                    this.recognition.stop();
+                } else {
+                    try {
+                        window.speechSynthesis.cancel();
+                        this.recognition.start();
+                    } catch (e) {
+                        console.warn('語音辨識啟動失敗:', e);
+                    }
+                }
+            }
+
+            stopSpeechRecognition() {
+                this.isListening = false;
+                const pulseRing = document.getElementById('mic-pulse-ring');
+                const micIcon = document.getElementById('mic-icon');
+                if (pulseRing) pulseRing.classList.add('hidden');
+                if (micIcon) micIcon.className = 'fa-solid fa-microphone';
+            }
+
+            evaluateSpeech(alternatives) {
+                if (this.questionAnswered) return;
+                const q = this.questions[this.currentIndex];
+                if (!q) return;
+
+                const normalize = (str) => str.replace(/\s+/g, '').replace(/[.,!?~]/g, '');
+                const targets = [q.vocab.kr, ...(q.vocab.aliases || [])].map(normalize);
+
+                const matched = alternatives.some(alt => {
+                    const normAlt = normalize(alt);
+                    return targets.some(t => normAlt.includes(t) || t.includes(normAlt));
+                });
+
+                if (matched) {
+                    this.stopSpeechRecognition();
+                    this.handleAnswer(true, `發音很標準！唸出：${q.vocab.kr} (${q.vocab.zh})`);
+                } else {
+                    const statusEl = document.getElementById('mic-status-text');
+                    if (statusEl) statusEl.innerText = '發音不太一樣喔，再試一次或聽標準發音！';
+                }
+            }
+
+            simulateSpeakingPass() {
+                if (this.questionAnswered) return;
+                const q = this.questions[this.currentIndex];
+                if (!q) return;
+                this.stopSpeechRecognition();
+                this.handleAnswer(true, `已模擬發音通過：${q.vocab.kr} (${q.vocab.zh})`);
+            }
+
+            // 韓文 TTS 語音朗讀 (雙引擎備援)
+            initTTS() {
+                if (!('speechSynthesis' in window)) return;
+                const loadVoices = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    this.koreanVoice = voices.find(v => v.lang.includes('ko-KR') || v.lang.includes('ko_KR') || v.lang.startsWith('ko'));
+                };
+                loadVoices();
+                if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                    window.speechSynthesis.onvoiceschanged = loadVoices;
+                }
+            }
+
+            playFallbackAudio(text) {
+                try {
+                    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(text)}`;
+                    this.fallbackAudio.src = url;
+                    this.fallbackAudio.playbackRate = 0.9;
+                    this.fallbackAudio.play().catch(err => {
+                        console.warn('備援發音播放失敗:', err);
+                        this.showMessage('無法播放發音', '請確認裝置未開啟靜音，或點擊「聽標準發音」再試一次。', '🔇');
+                    });
+                } catch (e) {
+                    console.warn('備援音訊錯誤:', e);
+                }
+            }
+
+            playKoreanTTS(text) {
+                // 先停止先前播放中的音訊
+                if (this.fallbackAudio) {
+                    this.fallbackAudio.pause();
+                    this.fallbackAudio.currentTime = 0;
+                }
+
+                // 若瀏覽器不支援 speechSynthesis 或沒有內建韓文語音，直接使用線上備援語音
+                if (!('speechSynthesis' in window) || !this.koreanVoice) {
+                    this.playFallbackAudio(text);
+                    return;
+                }
+
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'ko-KR';
+                    utter.voice = this.koreanVoice;
+                    utter.rate = 0.85; // 適合初學者的清晰語速
+                    utter.volume = 1.0;
+
+                    utter.onerror = () => {
+                        this.playFallbackAudio(text);
+                    };
+
+                    window.speechSynthesis.speak(utter);
+                } catch (err) {
+                    this.playFallbackAudio(text);
+                }
+            }
+
+            playCurrentAudio() {
+                const currentQ = this.questions[this.currentIndex];
+                if (currentQ) {
+                    this.playKoreanTTS(currentQ.vocab.kr);
+                }
+            }
+
+            // 切換視圖頁面
+            switchView(viewId) {
+                ['view-home', 'view-pk-lobby', 'view-game', 'view-result'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+                const target = document.getElementById(viewId);
+                if (target) target.classList.remove('hidden');
+            }
+
+            goHome() {
+                this.sfx.playClick();
+                this.cleanupGame();
+                this.switchView('view-home');
+            }
+
+            cleanupGame() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.stopSpeechRecognition();
+                window.speechSynthesis.cancel();
+                if (this.roomUnsubscribe) {
+                    this.roomUnsubscribe();
+                    this.roomUnsubscribe = null;
+                }
+            }
+
+            // 切換音效開關
+            toggleSound() {
+                this.sfx.enabled = !this.sfx.enabled;
+                const icon = document.getElementById('icon-sound');
+                icon.className = this.sfx.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-bamboo-300';
+            }
+
+            // 選擇學習分類
+            selectCategory(catId) {
+                this.sfx.playClick();
+                this.selectedCategory = catId;
+                document.querySelectorAll('.cat-btn').forEach(btn => {
+                    btn.className = 'cat-btn p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-medium';
+                });
+                const activeBtn = document.getElementById(`cat-btn-${catId}`);
+                if (activeBtn) {
+                    activeBtn.className = 'cat-btn p-3 rounded-2xl border-2 text-left transition flex items-center gap-2.5 border-bamboo-500 bg-bamboo-50 text-bamboo-800 font-bold';
+                }
+                const catObj = CATEGORIES.find(c => c.id === catId);
+                document.getElementById('selected-category-badge').innerText = catObj ? catObj.name : '全部綜合';
+            }
+
+            // 選擇每題答題秒數
+            selectTimeLimit(seconds) {
+                this.sfx.playClick();
+                this.timeLimit = seconds;
+                document.querySelectorAll('.time-btn').forEach(btn => {
+                    btn.className = 'time-btn py-2 rounded-xl border-2 border-bamboo-100 bg-bamboo-50/30 hover:bg-bamboo-50 text-bamboo-700 font-bold text-xs transition';
+                });
+                const activeBtn = document.getElementById(`time-btn-${seconds}`);
+                if (activeBtn) {
+                    activeBtn.className = 'time-btn py-2 rounded-xl border-2 border-bamboo-500 bg-bamboo-50 text-bamboo-800 font-bold text-xs transition';
+                }
+                const badge = document.getElementById('selected-time-badge');
+                if (badge) badge.innerText = `${seconds} 秒`;
+            }
+
+            // 取得啟用的題型列表
+            getEnabledQuestionTypes() {
+                const types = [];
+                if (document.getElementById('chk-speaking').checked) types.push('speaking');
+                if (document.getElementById('chk-listen-kr').checked) types.push('listen-kr');
+                if (document.getElementById('chk-listen-zh').checked) types.push('listen-zh');
+                return types.length > 0 ? types : ['speaking', 'listen-kr', 'listen-zh'];
+            }
+
+            // 產生測驗題組 (共 8 題)
+            generateQuestions(count = 8) {
+                const pool = this.selectedCategory === 'all'
+                    ? [...VOCAB_DATABASE]
+                    : VOCAB_DATABASE.filter(v => v.category === this.selectedCategory);
+                const enabledTypes = this.getEnabledQuestionTypes();
+                const shuffled = pool.sort(() => Math.random() - 0.5);
+                const selectedVocabs = [];
+
+                for (let i = 0; i < count; i++) {
+                    selectedVocabs.push(shuffled[i % shuffled.length]);
+                }
+
+                return selectedVocabs.map((vocab, idx) => {
+                    const qType = enabledTypes[idx % enabledTypes.length];
+                    // 產生 3 個干擾選項
+                    const distractors = VOCAB_DATABASE
+                        .filter(v => v.id !== vocab.id)
+                        .sort(() => Math.random() - 0.5)
+                        .slice(0, 3);
+                    const options = [vocab, ...distractors].sort(() => Math.random() - 0.5);
+                    return {
+                        type: qType,
+                        vocab,
+                        options
+                    };
+                });
+            }
+
+            // ================= 單人練習流程 =================
+            startSoloGame() {
+                this.sfx.playClick();
+                this.nickname = document.getElementById('input-nickname').value.trim() || '韓語學習者';
+                this.mode = 'solo';
+                this.questions = this.generateQuestions(8);
+                document.getElementById('pk-scoreboard').classList.add('hidden');
+                this.beginMatch();
+            }
+
+            // ================= 雙人 PK 連線流程 =================
+            openPkLobby() {
+                this.sfx.playClick();
+                this.nickname = document.getElementById('input-nickname').value.trim() || '韓語學習者';
+                if (!this.db || !this.user) {
+                    this.showMessage('連線服務未就緒', '目前無法連線至多人伺服器，請稍後再試或先體驗單人練習！', '📡');
+                    return;
+                }
+                document.getElementById('pk-setup-panel').classList.remove('hidden');
+                document.getElementById('pk-waiting-panel').classList.add('hidden');
+                this.switchView('view-pk-lobby');
+            }
+
+            generateRoomCode() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let code = '';
+                for (let i = 0; i < 5; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return code;
+            }
+
+            async createPkRoom() {
+                this.sfx.playClick();
+                this.nickname = document.getElementById('input-nickname').value.trim() || '竹林房主';
+                this.roomCode = this.generateRoomCode();
+                this.isHost = true;
+                const questions = this.generateQuestions(8);
+
+                const roomRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'pk_rooms', this.roomCode);
+                const roomPayload = {
+                    roomCode: this.roomCode,
+                    status: 'waiting',
+                    questions,
+                    timeLimit: this.timeLimit,
+                    host: {
+                        uid: this.user.uid,
+                        name: this.nickname,
+                        score: 0,
+                        progress: 0,
+                        finished: false
+                    },
+                    guest: null,
+                    createdAt: Date.now()
+                };
+
+                try {
+                    await setDoc(roomRef, roomPayload);
+                    this.enterWaitingRoom();
+                    this.listenToRoom(roomRef);
+                } catch (err) {
+                    console.error('建立房間失敗:', err);
+                    this.showMessage('建立房間失敗', '請檢查網路連線狀態後再試一次。', '⚠️');
+                }
+            }
+
+            async joinPkRoom() {
+                this.sfx.playClick();
+                const codeInput = document.getElementById('input-room-code').value.trim().toUpperCase();
+                if (codeInput.length !== 5) {
+                    this.showMessage('房號格式不正確', '請輸入 5 位數英文或數字組成的房間代碼！', '🔍');
+                    return;
+                }
+                this.nickname = document.getElementById('input-nickname').value.trim() || '竹林挑戰者';
+                const roomRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'pk_rooms', codeInput);
+
+                try {
+                    const snap = await getDoc(roomRef);
+                    if (!snap.exists()) {
+                        this.showMessage('找不到此房間', `房間代碼「${codeInput}」不存在或已過期，請確認後重新輸入。`, '❌');
+                        return;
+                    }
+                    const data = snap.data();
+                    if (data.status !== 'waiting' && data.guest?.uid !== this.user.uid) {
+                        this.showMessage('對戰已開始或已滿', '此房間已經有兩位玩家正在對戰中囉！', '⚡');
+                        return;
+                    }
+
+                    this.roomCode = codeInput;
+                    this.isHost = (data.host.uid === this.user.uid);
+
+                    if (!this.isHost) {
+                        await updateDoc(roomRef, {
+                            guest: {
+                                uid: this.user.uid,
+                                name: this.nickname,
+                                score: 0,
+                                progress: 0,
+                                finished: false
+                            }
+                        });
+                    }
+
+                    this.enterWaitingRoom();
+                    this.listenToRoom(roomRef);
+                } catch (err) {
+                    console.error('加入房間失敗:', err);
+                    this.showMessage('加入房間失敗', '連線發生異常，請稍後再試。', '⚠️');
+                }
+            }
+
+            enterWaitingRoom() {
+                document.getElementById('pk-setup-panel').classList.add('hidden');
+                document.getElementById('pk-waiting-panel').classList.remove('hidden');
+                document.getElementById('display-room-code').innerText = this.roomCode;
+            }
+
+            listenToRoom(roomRef) {
+                if (this.roomUnsubscribe) this.roomUnsubscribe();
+                this.roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    this.pkRoomData = data;
+
+                    // 更新大廳玩家狀態
+                    document.getElementById('lobby-p1-name').innerText = data.host.name;
+                    const p2Slot = document.getElementById('lobby-p2-slot');
+                    const p2Name = document.getElementById('lobby-p2-name');
+                    const p2Status = document.getElementById('lobby-p2-status');
+                    const startBtn = document.getElementById('btn-start-pk-match');
+
+                    if (data.guest) {
+                        p2Slot.className = 'p-4 rounded-2xl bg-lime-50 border-2 border-bamboo-leaf flex flex-col items-center justify-center';
+                        p2Slot.querySelector('div').className = 'w-12 h-12 rounded-full bg-bamboo-leaf text-white flex items-center justify-center text-xl font-bold mb-2';
+                        p2Slot.querySelector('div').innerHTML = 'P2';
+                        p2Name.innerText = data.guest.name;
+                        p2Name.className = 'font-bold text-bamboo-900 truncate';
+                        p2Status.innerText = '已加入房間 ✓';
+                        p2Status.className = 'text-xs text-lime-700 font-bold mt-1';
+
+                        if (this.isHost) {
+                            startBtn.disabled = false;
+                            startBtn.className = 'btn-3d px-8 py-3.5 rounded-2xl bg-gradient-to-r from-bamboo-600 to-emerald-800 text-white font-black text-base cursor-pointer';
+                            startBtn.innerText = '🎋 開始雙人 PK 對決！';
+                        } else {
+                            startBtn.disabled = true;
+                            startBtn.innerText = '等待房主按下開始...';
+                        }
+                    }
+
+                    // 偵測對戰開始
+                    if (data.status === 'playing' && this.mode !== 'pk') {
+                        this.mode = 'pk';
+                        this.questions = data.questions;
+                        if (data.timeLimit) this.timeLimit = data.timeLimit;
+                        this.setupPkScoreboard(data);
+                        this.beginMatch();
+                    }
+
+                    // 遊戲進行中同步對方分數與進度
+                    if (this.mode === 'pk' && data.status === 'playing') {
+                        this.updatePkScoreboardUI(data);
+                    }
+                });
+            }
+
+            async hostStartPkMatch() {
+                if (!this.isHost || !this.roomCode) return;
+                this.sfx.playClick();
+                const roomRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'pk_rooms', this.roomCode);
+                await updateDoc(roomRef, { status: 'playing' });
+            }
+
+            setupPkScoreboard(data) {
+                const sb = document.getElementById('pk-scoreboard');
+                sb.classList.remove('hidden');
+                const me = this.isHost ? data.host : data.guest;
+                const opp = this.isHost ? data.guest : data.host;
+                document.getElementById('pk-my-name').innerText = me?.name || '我方';
+                document.getElementById('pk-opp-name').innerText = opp?.name || '對手';
+                document.getElementById('pk-my-score').innerText = '0';
+                document.getElementById('pk-opp-score').innerText = '0';
+                document.getElementById('pk-my-progress').style.width = '0%';
+                document.getElementById('pk-opp-progress').style.width = '0%';
+            }
+
+            updatePkScoreboardUI(data) {
+                const me = this.isHost ? data.host : data.guest;
+                const opp = this.isHost ? data.guest : data.host;
+                const total = this.questions.length || 8;
+                if (me) {
+                    document.getElementById('pk-my-score').innerText = me.score;
+                    document.getElementById('pk-my-progress').style.width = `${(me.progress / total) * 100}%`;
+                }
+                if (opp) {
+                    document.getElementById('pk-opp-score').innerText = opp.score;
+                    document.getElementById('pk-opp-progress').style.width = `${(opp.progress / total) * 100}%`;
+                }
+            }
+
+            async syncPkProgress(isFinished = false) {
+                if (this.mode !== 'pk' || !this.roomCode || !this.db) return;
+                const roomRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'pk_rooms', this.roomCode);
+                const roleKey = this.isHost ? 'host' : 'guest';
+                try {
+                    await updateDoc(roomRef, {
+                        [`${roleKey}.score`]: this.score,
+                        [`${roleKey}.progress`]: this.currentIndex + 1,
+                        [`${roleKey}.finished`]: isFinished
+                    });
+                } catch (e) {
+                    console.warn('同步分數失敗:', e);
+                }
+            }
+
+            // ================= 遊戲核心進行邏輯 =================
+            beginMatch() {
+                this.currentIndex = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+                this.history = [];
+                document.getElementById('game-score').innerText = '0';
+                document.getElementById('game-q-total').innerText = this.questions.length;
+                this.switchView('view-game');
+                this.renderQuestion();
+            }
+
+            renderQuestion() {
+                this.questionAnswered = false;
+                this.stopSpeechRecognition();
+                const q = this.questions[this.currentIndex];
+                if (!q) return;
+
+                // 更新頂部題號與分類
+                document.getElementById('game-q-current').innerText = this.currentIndex + 1;
+                document.getElementById('q-category-tag').innerText = q.vocab.categoryName;
+                document.getElementById('feedback-banner').classList.add('hidden');
+
+                const card = document.getElementById('question-card');
+                card.classList.remove('animate-bounce-short', 'animate-shake');
+
+                const speakUI = document.getElementById('mode-speaking-ui');
+                const listenUI = document.getElementById('mode-listening-ui');
+                const typeBadge = document.getElementById('q-type-badge');
+
+                if (q.type === 'speaking') {
+                    speakUI.classList.remove('hidden');
+                    listenUI.classList.add('hidden');
+                    typeBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-bamboo-100 text-bamboo-700';
+                    typeBadge.innerText = '🎙️ 口說發音挑戰';
+
+                    document.getElementById('speak-korean').innerText = q.vocab.kr;
+                    document.getElementById('speak-roman').innerText = q.vocab.roman;
+                    document.getElementById('speak-meaning').innerText = q.vocab.zh;
+                    document.getElementById('speech-transcript-box').classList.add('hidden');
+                    document.getElementById('mic-status-text').innerText = '點擊麥克風開始說話';
+                } else {
+                    speakUI.classList.add('hidden');
+                    listenUI.classList.remove('hidden');
+
+                    const isKr = q.type === 'listen-kr';
+                    typeBadge.className = isKr 
+                        ? 'px-3 py-1 rounded-full text-xs font-bold bg-lime-100 text-lime-800'
+                        : 'px-3 py-1 rounded-full text-xs font-bold bg-bamboo-100 text-bamboo-800';
+                    typeBadge.innerText = isKr ? '👂 聽音辨韓字' : '📖 聽音選中文';
+                    document.getElementById('listen-instruction').innerText = isKr 
+                        ? '聆聽韓文發音，選出正確的韓文字' 
+                        : '聆聽韓文發音，選出正確的中文意思';
+
+                    // 渲染四個選項
+                    const grid = document.getElementById('options-grid');
+                    grid.innerHTML = q.options.map((opt, idx) => `
+                        <button onclick="app.selectOption('${opt.id}', this)" 
+                            class="opt-btn btn-3d p-4 rounded-2xl bg-bamboo-50/60 hover:bg-bamboo-100/70 border-2 border-bamboo-200 hover:border-bamboo-500 text-left transition flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-white border border-bamboo-200 font-display font-bold text-bamboo-600 flex items-center justify-center text-sm shrink-0">
+                                ${['A', 'B', 'C', 'D'][idx]}
+                            </span>
+                            <div class="overflow-hidden">
+                                <div class="${isKr ? 'font-kr font-black text-xl' : 'font-bold text-base'} text-bamboo-900 truncate">
+                                    ${isKr ? opt.kr : opt.zh}
+                                </div>
+                                ${isKr ? `<div class="text-xs text-bamboo-600/80 font-display">${opt.roman}</div>` : ''}
+                            </div>
+                        </button>
+                    `).join('');
+
+                    // 自動播放題目發音
+                    setTimeout(() => this.playKoreanTTS(q.vocab.kr), 350);
+                }
+
+                this.startQuestionTimer(q.type === 'speaking' ? this.timeLimit + 5 : this.timeLimit);
+            }
+
+            startQuestionTimer(seconds) {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.maxTime = seconds;
+                this.timeLeft = seconds;
+                const bar = document.getElementById('timer-bar');
+                bar.style.width = '100%';
+
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft -= 0.1;
+                    const pct = Math.max(0, (this.timeLeft / this.maxTime) * 100);
+                    bar.style.width = `${pct}%`;
+
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        if (!this.questionAnswered) {
+                            const q = this.questions[this.currentIndex];
+                            this.stopSpeechRecognition();
+                            this.handleAnswer(false, `時間到！正確答案是：${q.vocab.kr} (${q.vocab.zh})`);
+                        }
+                    }
+                }, 100);
+            }
+
+            selectOption(selectedId, btnElement) {
+                if (this.questionAnswered) return;
+                const q = this.questions[this.currentIndex];
+                const isCorrect = (selectedId === q.vocab.id);
+
+                // 標記按鈕顏色
+                document.querySelectorAll('.opt-btn').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:bg-bamboo-100/70', 'hover:border-bamboo-500');
+                });
+
+                if (isCorrect) {
+                    btnElement.className = 'opt-btn p-4 rounded-2xl bg-bamboo-100 border-2 border-bamboo-600 text-left flex items-center gap-3';
+                    this.handleAnswer(true, `正確答案：${q.vocab.kr} (${q.vocab.zh})`);
+                } else {
+                    btnElement.className = 'opt-btn p-4 rounded-2xl bg-rose-100 border-2 border-rose-500 text-left flex items-center gap-3';
+                    // 亮出正確選項
+                    const correctIdx = q.options.findIndex(o => o.id === q.vocab.id);
+                    const allBtns = document.querySelectorAll('.opt-btn');
+                    if (allBtns[correctIdx]) {
+                        allBtns[correctIdx].className = 'opt-btn p-4 rounded-2xl bg-bamboo-100 border-2 border-bamboo-600 text-left flex items-center gap-3';
+                    }
+                    this.handleAnswer(false, `正確答案是：${q.vocab.kr} (${q.vocab.roman}) — ${q.vocab.zh}`);
+                }
+            }
+
+            handleAnswer(isCorrect, detailText) {
+                this.questionAnswered = true;
+                if (this.timerInterval) clearInterval(this.timerInterval);
+
+                const q = this.questions[this.currentIndex];
+                this.history.push({ vocab: q.vocab, isCorrect });
+
+                const card = document.getElementById('question-card');
+                const fbBanner = document.getElementById('feedback-banner');
+                const fbTitle = document.getElementById('feedback-title');
+                const fbDetail = document.getElementById('feedback-detail');
+                const comboBadge = document.getElementById('combo-badge');
+
+                fbBanner.classList.remove('hidden');
+
+                if (isCorrect) {
+                    this.sfx.playCorrect();
+                    this.correctCount++;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+
+                    const speedBonus = Math.round((this.timeLeft / this.maxTime) * 50);
+                    const comboBonus = (this.combo - 1) * 15;
+                    const earned = 100 + speedBonus + comboBonus;
+                    this.score += earned;
+
+                    document.getElementById('game-score').innerText = this.score;
+                    if (this.combo >= 2) {
+                        document.getElementById('combo-count').innerText = this.combo;
+                        comboBadge.classList.remove('opacity-0');
+                    }
+
+                    card.classList.add('animate-bounce-short');
+                    fbBanner.className = 'mt-5 p-4 rounded-2xl text-center bg-bamboo-50 border border-bamboo-300 text-bamboo-900';
+                    fbTitle.innerText = `🎋 太棒了！+${earned} 分`;
+                    fbDetail.innerText = detailText;
+                } else {
+                    this.sfx.playWrong();
+                    this.combo = 0;
+                    comboBadge.classList.add('opacity-0');
+
+                    card.classList.add('animate-shake');
+                    fbBanner.className = 'mt-5 p-4 rounded-2xl text-center bg-rose-50 border border-rose-200 text-rose-900';
+                    fbTitle.innerText = '加油！再記一次這個單字';
+                    fbDetail.innerText = detailText;
+                    this.playKoreanTTS(q.vocab.kr);
+                }
+
+                const isLast = (this.currentIndex >= this.questions.length - 1);
+                this.syncPkProgress(isLast);
+
+                setTimeout(() => {
+                    if (!isLast) {
+                        this.currentIndex++;
+                        this.renderQuestion();
+                    } else {
+                        this.finishMatch();
+                    }
+                }, 1700);
+            }
+
+            finishMatch() {
+                this.cleanupGame();
+                this.sfx.playFanfare();
+                this.switchView('view-result');
+
+                document.getElementById('res-total-score').innerText = this.score;
+                document.getElementById('res-correct-count').innerText = `${this.correctCount}/${this.questions.length}`;
+                document.getElementById('res-max-combo').innerText = this.maxCombo;
+
+                const pkCompare = document.getElementById('result-pk-compare');
+                if (this.mode === 'pk' && this.pkRoomData) {
+                    pkCompare.classList.remove('hidden');
+                    const me = this.isHost ? this.pkRoomData.host : this.pkRoomData.guest;
+                    const opp = this.isHost ? this.pkRoomData.guest : this.pkRoomData.host;
+                    const myScore = this.score;
+                    const oppScore = opp?.score || 0;
+
+                    document.getElementById('res-p1-name').innerText = me?.name || this.nickname;
+                    document.getElementById('res-p1-score').innerText = myScore;
+                    document.getElementById('res-p2-name').innerText = opp?.name || '對手';
+                    document.getElementById('res-p2-score').innerText = oppScore;
+
+                    if (myScore > oppScore) {
+                        document.getElementById('result-trophy').innerText = '🏆';
+                        document.getElementById('result-heading').innerText = '恭喜獲勝！PK 勝利！';
+                    } else if (myScore < oppScore) {
+                        document.getElementById('result-trophy').innerText = '🎋';
+                        document.getElementById('result-heading').innerText = '惜敗！下次一定贏回來！';
+                    } else {
+                        document.getElementById('result-trophy').innerText = '🤝';
+                        document.getElementById('result-heading').innerText = '勢均力敵！平手！';
+                    }
+                } else {
+                    pkCompare.classList.add('hidden');
+                    document.getElementById('result-trophy').innerText = this.correctCount >= 6 ? '🏆' : '🌱';
+                    document.getElementById('result-heading').innerText = this.correctCount >= 6 ? '太優秀了！練習完成！' : '繼續加油！多聽多唸更熟練！';
+                }
+
+                // 渲染本局複習清單
+                const reviewList = document.getElementById('result-review-list');
+                reviewList.innerHTML = this.history.map(item => `
+                    <div onclick="app.playKoreanTTS('${item.vocab.kr}')" 
+                        class="p-3 rounded-2xl border ${item.isCorrect ? 'bg-bamboo-50/70 border-bamboo-200' : 'bg-rose-50/60 border-rose-200'} flex items-center justify-between cursor-pointer hover:brightness-95 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-lg">${item.isCorrect ? '✅' : '❌'}</span>
+                            <div>
+                                <div class="font-kr font-black text-bamboo-900 text-base">${item.vocab.kr}</div>
+                                <div class="text-xs text-bamboo-600/80 font-display">${item.vocab.roman}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm font-bold text-bamboo-800">${item.vocab.zh}</span>
+                            <span class="w-8 h-8 rounded-full bg-white shadow-sm text-bamboo-600 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            playAgain() {
+                if (this.mode === 'pk') {
+                    this.mode = 'solo';
+                    this.openPkLobby();
+                } else {
+                    this.startSoloGame();
+                }
+            }
+
+            confirmQuitGame() {
+                this.showMessage(
+                    '確定要離開目前對局嗎？',
+                    '離開後本局的練習進度與得分將不會保留。',
+                    '🚪',
+                    true
+                );
+            }
+
+            // ================= 單字圖鑑與訊息彈窗 =================
+            openVocabModal() {
+                this.sfx.playClick();
+                const container = document.getElementById('vocab-modal-content');
+                const grouped = CATEGORIES.filter(c => c.id !== 'all').map(cat => {
+                    const items = VOCAB_DATABASE.filter(v => v.category === cat.id);
+                    return `
+                        <div>
+                            <h4 class="font-bold text-sm text-bamboo-800 bg-bamboo-100 px-3 py-1.5 rounded-xl inline-block mb-2">
+                                ${cat.icon} ${cat.name}
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${items.map(v => `
+                                    <div onclick="app.playKoreanTTS('${v.kr}')" class="p-3 rounded-2xl bg-bamboo-50/50 hover:bg-bamboo-100/70 border border-bamboo-100 flex items-center justify-between cursor-pointer transition">
+                                        <div>
+                                            <div class="font-kr font-bold text-bamboo-900">${v.kr}</div>
+                                            <div class="text-[11px] text-bamboo-600/80 font-display">${v.roman}</div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold text-bamboo-800">${v.zh}</span>
+                                            <i class="fa-solid fa-volume-high text-bamboo-600 text-xs"></i>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                container.innerHTML = grouped;
+                document.getElementById('modal-vocab').classList.remove('hidden');
+            }
+
+            closeVocabModal() {
+                this.sfx.playClick();
+                document.getElementById('modal-vocab').classList.add('hidden');
+            }
+
+            showMessage(title, body, icon = '🎋', isConfirmQuit = false) {
+                document.getElementById('msg-icon').innerText = icon;
+                document.getElementById('msg-title').innerText = title;
+                document.getElementById('msg-body').innerText = body;
+                const actions = document.getElementById('msg-actions');
+                if (isConfirmQuit) {
+                    actions.innerHTML = `
+                        <button onclick="app.closeMessageModal()" class="btn-3d px-5 py-2.5 rounded-xl bg-bamboo-100 text-bamboo-800 font-bold text-sm">繼續遊戲</button>
+                        <button onclick="app.closeMessageModal(); app.goHome();" class="btn-3d px-5 py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm">確定離開</button>
+                    `;
+                } else {
+                    actions.innerHTML = `
+                        <button onclick="app.closeMessageModal()" class="btn-3d px-6 py-2.5 rounded-xl bg-bamboo-600 text-white font-bold text-sm">我知道了</button>
+                    `;
+                }
+                document.getElementById('modal-message').classList.remove('hidden');
+            }
+
+            closeMessageModal() {
+                document.getElementById('modal-message').classList.add('hidden');
+            }
+        }
+
+        // 啟動應用程式並掛載至全域供 HTML onclick 呼叫
+        window.app = new KoreanGameApp();
+    </script>
+</body>
+</html>
