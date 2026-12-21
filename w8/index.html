@@ -154,6 +154,14 @@
                         透過語音辨識矯正發音、聽力測驗訓練語感，還能邀請好友即時雙人連線 PK！
                     </p>
 
+                    <!-- 新增：手機專用聲音測試與解鎖按鈕 -->
+                    <div class="mt-4">
+                        <button type="button" onclick="app.testAndUnlockAudio()" class="btn-3d inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bamboo-100 hover:bg-bamboo-200 text-bamboo-800 text-xs font-bold transition">
+                            <i class="fa-solid fa-volume-high text-bamboo-600"></i>
+                            <span>手機沒聲音？點此測試並解鎖韓文發音</span>
+                        </button>
+                    </div>
+
                     <!-- 玩家暱稱設定 -->
                     <div class="mt-5 max-w-xs mx-auto">
                         <label class="block text-xs font-bold text-bamboo-600 mb-1 text-left">你的玩家暱稱</label>
@@ -242,9 +250,9 @@
                     <!-- 雙人連線 PK -->
                     <button onclick="app.openPkLobby()" class="btn-3d group relative bg-gradient-to-br from-bamboo-700 to-emerald-900 text-white rounded-3xl p-6 text-left overflow-hidden">
                         <div class="absolute right-4 bottom-3 text-5xl opacity-20 group-hover:scale-110 transition-transform">⚡</div>
-                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-2">2P ONLINE PK</span>
-                        <h3 class="text-xl font-black mb-1">雙人連線 PK</h3>
-                        <p class="text-xs text-bamboo-100">建立房間或輸入房號，與好友即時競速對決！</p>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-2">2P PK BATTLE</span>
+                        <h3 class="text-xl font-black mb-1">雙人 PK 對戰</h3>
+                        <p class="text-xs text-bamboo-100">支援連線對戰 &amp; 同機免網路輪流 PK！</p>
                     </button>
                 </div>
             </section>
@@ -756,6 +764,10 @@
                 this.isHost = false;
                 this.roomUnsubscribe = null;
                 this.pkRoomData = null;
+                // 同機雙人輪流 PK 狀態
+                this.isLocalPk = false;
+                this.localTurn = 1; // 1 = P1, 2 = P2
+                this.localScores = { 1: 0, 2: 0 };
 
                 this.initUI();
                 this.initFirebase();
@@ -1062,6 +1074,21 @@
                 }
             }
 
+            // 手機專用：測試並手動解鎖瀏覽器音效限制
+            testAndUnlockAudio() {
+                this.sfx.init();
+                if (this.sfx.ctx && this.sfx.ctx.state === 'suspended') {
+                    this.sfx.ctx.resume().catch(() => {});
+                }
+                this.sfx.playCorrect();
+                this.playKoreanTTS('안녕하세요');
+                this.showMessage(
+                    '🔊 已發送測試發音「안녕하세요」',
+                    '若您還是沒聽到聲音，請檢查：\n1. 手機側邊的「靜音開關」是否已關閉\n2. 媒體音量是否已調大\n3. 建議使用 Chrome 或 Safari 開啟本頁面',
+                    '🔊'
+                );
+            }
+
             // 切換視圖頁面
             switchView(viewId) {
                 ['view-home', 'view-pk-lobby', 'view-game', 'view-result'].forEach(id => {
@@ -1168,8 +1195,31 @@
                 this.sfx.playClick();
                 this.nickname = document.getElementById('input-nickname').value.trim() || '韓語學習者';
                 this.mode = 'solo';
+                this.isLocalPk = false;
                 this.questions = this.generateQuestions(8);
                 document.getElementById('pk-scoreboard').classList.add('hidden');
+                this.beginMatch();
+            }
+
+            // ================= 同機雙人輪流 PK (免網路離線對戰) =================
+            startLocalPkGame() {
+                this.sfx.playClick();
+                this.nickname = document.getElementById('input-nickname').value.trim() || '玩家 1';
+                this.mode = 'solo';
+                this.isLocalPk = true;
+                this.localTurn = 1;
+                this.localScores = { 1: 0, 2: 0 };
+                this.questions = this.generateQuestions(8);
+
+                const sb = document.getElementById('pk-scoreboard');
+                sb.classList.remove('hidden');
+                document.getElementById('pk-my-name').innerText = `${this.nickname} (P1)`;
+                document.getElementById('pk-opp-name').innerText = '挑戰者 (P2)';
+                document.getElementById('pk-my-score').innerText = '0';
+                document.getElementById('pk-opp-score').innerText = '0';
+                document.getElementById('pk-my-progress').style.width = '0%';
+                document.getElementById('pk-opp-progress').style.width = '0%';
+
                 this.beginMatch();
             }
 
@@ -1178,11 +1228,14 @@
                 this.sfx.playClick();
                 this.nickname = document.getElementById('input-nickname').value.trim() || '韓語學習者';
                 if (!this.db || !this.user) {
-                    this.showMessage(
-                        '📡 目前為離線預覽環境',
-                        '由於當前網頁尚未連接雲端伺服器（Firebase），無法跨裝置建立連線房間。\n\n若想在單機測試雙人 PK，可以點選「單人自我練習」體驗完整題型，或請在正式佈署並填入伺服器金鑰後再使用跨裝置連線對戰！',
-                        '💡'
-                    );
+                    document.getElementById('msg-icon').innerText = '🤝';
+                    document.getElementById('msg-title').innerText = '目前無法跨裝置連線';
+                    document.getElementById('msg-body').innerText = '目前的預覽環境未連接雲端伺服器（Firebase），無法建立跨手機房號。\n\n不過您可以直接遊玩「同機雙人輪流 PK」，使用同一支手機跟朋友輪流搶答對決！';
+                    document.getElementById('msg-actions').innerHTML = `
+                        <button onclick="app.closeMessageModal()" class="btn-3d px-4 py-2.5 rounded-xl bg-bamboo-100 text-bamboo-800 font-bold text-sm">返回</button>
+                        <button onclick="app.closeMessageModal(); app.startLocalPkGame();" class="btn-3d px-5 py-2.5 rounded-xl bg-bamboo-600 text-white font-bold text-sm">🎮 開始同機雙人 PK</button>
+                    `;
+                    document.getElementById('modal-message').classList.remove('hidden');
                     return;
                 }
                 document.getElementById('pk-setup-panel').classList.remove('hidden');
@@ -1536,6 +1589,9 @@
                     const comboBonus = (this.combo - 1) * 15;
                     const earned = 100 + speedBonus + comboBonus;
                     this.score += earned;
+                    if (this.isLocalPk) {
+                        this.localScores[this.localTurn] += earned;
+                    }
 
                     document.getElementById('game-score').innerText = this.score;
                     if (this.combo >= 2) {
@@ -1562,9 +1618,22 @@
                 const isLast = (this.currentIndex >= this.questions.length - 1);
                 this.syncPkProgress(isLast);
 
+                if (this.isLocalPk) {
+                    const total = this.questions.length || 8;
+                    document.getElementById('pk-my-score').innerText = this.localScores[1];
+                    document.getElementById('pk-opp-score').innerText = this.localScores[2];
+                    const p1Done = Math.ceil((this.currentIndex + 1) / 2);
+                    const p2Done = Math.floor((this.currentIndex + 1) / 2);
+                    document.getElementById('pk-my-progress').style.width = `${(p1Done / (total / 2)) * 100}%`;
+                    document.getElementById('pk-opp-progress').style.width = `${(p2Done / (total / 2)) * 100}%`;
+                }
+
                 setTimeout(() => {
                     if (!isLast) {
                         this.currentIndex++;
+                        if (this.isLocalPk) {
+                            this.localTurn = (this.currentIndex % 2 === 0) ? 1 : 2;
+                        }
                         this.renderQuestion();
                     } else {
                         this.finishMatch();
@@ -1582,12 +1651,31 @@
                 document.getElementById('res-max-combo').innerText = this.maxCombo;
 
                 const pkCompare = document.getElementById('result-pk-compare');
-                if (this.mode === 'pk' && this.pkRoomData) {
+                if (this.isLocalPk) {
+                    pkCompare.classList.remove('hidden');
+                    const s1 = this.localScores[1];
+                    const s2 = this.localScores[2];
+                    document.getElementById('res-p1-name').innerText = `${this.nickname} (P1)`;
+                    document.getElementById('res-p1-score').innerText = s1;
+                    document.getElementById('res-p2-name').innerText = '挑戰者 (P2)';
+                    document.getElementById('res-p2-score').innerText = s2;
+
+                    if (s1 > s2) {
+                        document.getElementById('result-trophy').innerText = '🏆';
+                        document.getElementById('result-heading').innerText = `P1 ${this.nickname} 獲勝！`;
+                    } else if (s2 > s1) {
+                        document.getElementById('result-trophy').innerText = '🏆';
+                        document.getElementById('result-heading').innerText = 'P2 挑戰者獲勝！';
+                    } else {
+                        document.getElementById('result-trophy').innerText = '🤝';
+                        document.getElementById('result-heading').innerText = '勢均力敵！平手！';
+                    }
+                } else if (this.mode === 'pk' && this.pkRoomData) {
                     pkCompare.classList.remove('hidden');
                     const me = this.isHost ? this.pkRoomData.host : this.pkRoomData.guest;
                     const opp = this.isHost ? this.pkRoomData.guest : this.pkRoomData.host;
                     const myScore = this.score;
-                    const oppScore = opp?.score || 0;
+                    const oppScore = opp ? opp.score : 0;
 
                     document.getElementById('res-p1-name').innerText = me?.name || this.nickname;
                     document.getElementById('res-p1-score').innerText = myScore;
@@ -1596,25 +1684,28 @@
 
                     if (myScore > oppScore) {
                         document.getElementById('result-trophy').innerText = '🏆';
-                        document.getElementById('result-heading').innerText = '恭喜獲勝！PK 勝利！';
+                        document.getElementById('result-heading').innerText = '恭喜獲勝！';
+                        document.getElementById('result-subheading').innerText = '你贏得了這場雙人韓語 PK 對決！';
                     } else if (myScore < oppScore) {
-                        document.getElementById('result-trophy').innerText = '🎋';
-                        document.getElementById('result-heading').innerText = '惜敗！下次一定贏回來！';
+                        document.getElementById('result-trophy').innerText = '🥈';
+                        document.getElementById('result-heading').innerText = '惜敗！下次一定贏！';
+                        document.getElementById('result-subheading').innerText = '再練習一下單字，發起復仇戰吧！';
                     } else {
                         document.getElementById('result-trophy').innerText = '🤝';
                         document.getElementById('result-heading').innerText = '勢均力敵！平手！';
+                        document.getElementById('result-subheading').innerText = '兩位都是韓語小達人！';
                     }
                 } else {
                     pkCompare.classList.add('hidden');
-                    document.getElementById('result-trophy').innerText = this.correctCount >= 6 ? '🏆' : '🌱';
-                    document.getElementById('result-heading').innerText = this.correctCount >= 6 ? '太優秀了！練習完成！' : '繼續加油！多聽多唸更熟練！';
+                    document.getElementById('result-trophy').innerText = this.correctCount >= 6 ? '🏆' : '🌟';
+                    document.getElementById('result-heading').innerText = '練習完成！';
+                    document.getElementById('result-subheading').innerText = '太棒了，你的韓文實力又更進一步！';
                 }
 
-                // 渲染本局複習清單
+                // 渲染單字回顧清單
                 const reviewList = document.getElementById('result-review-list');
                 reviewList.innerHTML = this.history.map(item => `
-                    <div onclick="app.playKoreanTTS('${item.vocab.kr}')" 
-                        class="p-3 rounded-2xl border ${item.isCorrect ? 'bg-bamboo-50/70 border-bamboo-200' : 'bg-rose-50/60 border-rose-200'} flex items-center justify-between cursor-pointer hover:brightness-95 transition">
+                    <div onclick="app.playKoreanTTS('${item.vocab.kr}')" class="p-3 rounded-2xl bg-bamboo-50/60 hover:bg-bamboo-100/70 border border-bamboo-100 flex items-center justify-between cursor-pointer transition">
                         <div class="flex items-center gap-3">
                             <span class="text-lg">${item.isCorrect ? '✅' : '❌'}</span>
                             <div>
